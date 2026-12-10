@@ -1,213 +1,295 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
 {% block workspace %}
 
-{% if page == 'approval-details' %}
-<!-- Approval Details -->
-<section class='page-approval-details' aria-label='Approval details'>
-  <div id='view'></div>
+<!-- ========================================
+     1. MANAGER OVERVIEW
+========================================= -->
+
+{% if page == "overview" %}
+
+<section class="manager-welcome">
+
+    <div>
+        <span class="manager-eyebrow">
+            MANAGER WORKSPACE
+        </span>
+
+        <h2>Your team's expenses, in focus.</h2>
+
+        <p>
+            Review reimbursement requests and keep
+            track of your team's spending.
+        </p>
+
+        <a href="/manager/pending-approvals"
+           class="manager-light-button">
+
+            <i data-lucide="clipboard-check"></i>
+            Review claims
+
+        </a>
+    </div>
+
+    <div class="manager-hero-icon">
+        <i data-lucide="clipboard-list"></i>
+    </div>
+
 </section>
 
-{% elif page == 'approval-history' %}
-<!-- Approval History -->
-<section class="panel ledger-page"><h2>Approval history</h2><div id="records"></div></section>
 
-{% elif page == 'clarification-requests' %}
-<!-- Clarification Requests -->
-<section class="panel ledger-page"><h2>Clarification requests</h2><div id="records"></div></section>
+<!-- Dashboard statistics -->
 
-{% elif page == 'my-profile' %}
-<!-- My Profile -->
-<section class='page-my-profile' aria-label='My profile'>
-  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+<div class="manager-metrics">
+
+    <div class="manager-metric">
+        <div class="manager-metric-icon">
+            <i data-lucide="layers"></i>
+        </div>
+
+        <span>Total claims</span>
+        <strong id="total-claims">—</strong>
+    </div>
+
+    <div class="manager-metric">
+        <div class="manager-metric-icon peach">
+            <i data-lucide="clock"></i>
+        </div>
+
+        <span>Awaiting review</span>
+        <strong id="pending-claims">—</strong>
+    </div>
+
+    <div class="manager-metric">
+        <div class="manager-metric-icon">
+            <i data-lucide="wallet"></i>
+        </div>
+
+        <span>Total claimed amount</span>
+        <strong id="total-amount">—</strong>
+    </div>
+
+    <div class="manager-metric">
+        <div class="manager-metric-icon peach">
+            <i data-lucide="banknote"></i>
+        </div>
+
+        <span>Pending claim amount</span>
+        <strong id="pending-amount">—</strong>
+    </div>
+
+</div>
+
+
+<!-- Recent reimbursement requests -->
+
+<section class="panel manager-panel">
+
+    <div class="manager-section-heading">
+
+        <div class="manager-heading-icon">
+            <i data-lucide="inbox"></i>
+        </div>
+
+        <div>
+            <h2>Awaiting your review</h2>
+            <p>Recently submitted reimbursement requests.</p>
+        </div>
+
+        <a href="/manager/pending-approvals"
+           class="manager-text-link">
+            View all
+            <i data-lucide="arrow-right"></i>
+        </a>
+
+    </div>
+
+    <div id="manager-records">
+        Loading reimbursement requests...
+    </div>
+
 </section>
 
-{% elif page == 'notifications' %}
-<!-- Notifications -->
-<section class='page-notifications' aria-label='Notifications'>
-  <div id='view'></div>
+
+<!-- ========================================
+     2. PENDING APPROVALS
+========================================= -->
+
+{% elif page == "pending-approvals" %}
+
+<section class="panel manager-panel">
+
+    <div class="manager-section-heading">
+
+        <div class="manager-heading-icon">
+            <i data-lucide="clipboard-check"></i>
+        </div>
+
+        <div>
+            <h2>Reimbursement review queue</h2>
+            <p>Claims submitted by your assigned employees.</p>
+        </div>
+
+    </div>
+
+    <div class="manager-toolbar">
+
+        <div class="manager-search">
+            <i data-lucide="search"></i>
+
+            <input type="search"
+                   id="manager-search"
+                   placeholder="Search claims or employees"
+                   aria-label="Search claims">
+        </div>
+
+        <button type="button" id="refresh-claims">
+            <i data-lucide="refresh-cw"></i>
+            Refresh
+        </button>
+
+    </div>
+
+    <div id="manager-records">
+        Loading reimbursement requests...
+    </div>
+
 </section>
 
-{% elif page == 'overview' %}
-<!-- Overview -->
-<section class="studio-heading"><i data-lucide="clipboard-list"></i><h2>Approval desk</h2><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
-</section><div id="metrics" class="metrics"></div><section class="panel"><h2>Awaiting your decision</h2><div id="records"></div></section><div class="split"><section class="panel"><h2>Quick access</h2><div class="tiles"><a class="tile" href="/manager/pending-approvals"><i data-lucide="{{ nav_icons['Pending approvals'] }}"></i>Review queue</a><a class="tile" href="/manager/team-expenses"><i data-lucide="{{ nav_icons['Team expenses'] }}"></i>Team expenses</a><a class="tile" href="/manager/team-analytics"><i data-lucide="{{ nav_icons['Team analytics'] }}"></i>Team analytics</a></div></section><section class="panel"><h2>Spending trend</h2><div id="trend"></div></section></div>
 
-{% elif page == 'pending-approvals' %}
-<!-- Pending Approvals -->
-<section class="panel ledger-page"><h2>Pending approvals</h2><div id="records"></div></section>
+<!-- ========================================
+     3. TEAM EXPENSES
+========================================= -->
 
-{% elif page == 'settings' %}
-<!-- Settings -->
-<section class='page-settings' aria-label='Settings'>
-  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+{% elif page == "team-expenses" %}
+
+<section class="panel manager-panel">
+
+    <div class="manager-section-heading">
+
+        <div class="manager-heading-icon">
+            <i data-lucide="users"></i>
+        </div>
+
+        <div>
+            <h2>Team reimbursement records</h2>
+            <p>All submitted claims assigned to you.</p>
+        </div>
+
+    </div>
+
+    <div class="manager-toolbar">
+
+        <div class="manager-search">
+            <i data-lucide="search"></i>
+
+            <input type="search"
+                   id="manager-search"
+                   placeholder="Search team expenses"
+                   aria-label="Search team expenses">
+        </div>
+
+        <button type="button" id="refresh-claims">
+            <i data-lucide="refresh-cw"></i>
+            Refresh
+        </button>
+
+    </div>
+
+    <div id="manager-records">
+        Loading team expenses...
+    </div>
+
 </section>
 
-{% elif page == 'team-analytics' %}
-<!-- Team Analytics -->
-<section class='page-team-analytics' aria-label='Team analytics'>
-  <div id='view'></div>
+
+<!-- ========================================
+     4. APPROVAL HISTORY
+========================================= -->
+
+{% elif page == "approval-history" %}
+
+<section class="panel manager-panel">
+
+    <div class="manager-section-heading">
+
+        <div class="manager-heading-icon">
+            <i data-lucide="history"></i>
+        </div>
+
+        <div>
+            <h2>Approval history</h2>
+            <p>Track claims that have moved beyond your review queue.</p>
+        </div>
+
+    </div>
+
+    <div id="manager-records">
+        Loading claim history...
+    </div>
+
 </section>
 
-{% elif page == 'team-expenses' %}
-<!-- Team Expenses -->
-<section class="panel ledger-page"><h2>Team expenses</h2><div id="records"></div></section>
 
-{% elif page == 'team-members' %}
-<!-- Team Members -->
-<section class='page-team-members' aria-label='Team members'>
-  <div id='view'></div>
+<!-- ========================================
+     5. CLAIM DETAILS
+========================================= -->
+
+{% elif page == "approval-details" %}
+
+<a href="/manager/pending-approvals"
+   class="manager-back-link">
+
+    <i data-lucide="arrow-left"></i>
+    Back to review queue
+
+</a>
+
+<div id="manager-claim-details">
+    Loading claim details...
+</div>
+
+
+<!-- ========================================
+     6. OTHER MANAGER PAGES
+========================================= -->
+
+{% else %}
+
+<section class="panel manager-panel">
+
+    <div class="manager-empty">
+
+        <i data-lucide="construction"></i>
+
+        <h3>Feature under development</h3>
+
+        <p>
+            This feature will be connected during
+            the upcoming development stages.
+        </p>
+
+        <a href="/manager/overview" class="primary">
+            Return to overview
+        </a>
+
+    </div>
+
 </section>
 
 {% endif %}
+
 {% endblock %}
 
-{% block scripts %}<script>
-document.addEventListener("DOMContentLoaded", () => {
-// Manager pages and interactions
 
-window.handleDecision = function handleDecision(b){if(b.dataset.decision){let r=db.expenses.find(x=>x.id===b.dataset.id),s=b.dataset.decision;modal(`<h2>${esc(b.textContent.trim())}</h2><p>${esc(r.id)} · ${money(r.amount)}</p><label>Remarks<textarea name="remarks" ${['Rejected','Information required'].includes(s)?'required':''}></textarea></label>${s==='Reimbursed'?field('Payment reference'):''}`,d=>{r.status=s;r.notes=d.get('remarks');if(s==='Reimbursed')r.paymentReference=d.get('Payment reference');log(s,r.id)})}}
+<!-- ========================================
+     7. CONNECT MANAGER JAVASCRIPT
+========================================= -->
 
+{% block scripts %}
 
-window.handleOrganization = function handleOrganization(b){if(b.dataset.org){let k=b.dataset.org,r=db[k].find(x=>x.id===b.dataset.record);modal(`<h2>${r?'Edit':'Add'} record</h2>${field('name',r?.name)}${k==='employees'?field('department',r?.department)+field('email',r?.email,'email'):''}${k==='policies'?field('limit',r?.limit,'number'):''}${k==='investigations'?'<label>Status<select name="status"><option>Open</option><option>Assigned</option><option>Resolved</option><option>Closed</option></select></label>':''}`,d=>{let obj={...Object.fromEntries(d),id:r?.id||`${k.slice(0,3).toUpperCase()}-${Date.now()}`,status:d.get('status')||r?.status||'Active'};db[k]=db[k].filter(x=>x.id!==obj.id);db[k].push(obj);log('Record saved',obj.id)})}if(b.dataset.toggle){let r=db[b.dataset.toggle].find(x=>x.id===b.dataset.record);r.status=r.status==='Active'?'Inactive':'Active';log('Status changed',r.id);render()}}
+<script defer
+        src="{{ url_for('static', filename='manager-live.js') }}">
+</script>
 
-
-// Approval Details
-// Manager / Approval details
-function show_approval_details() {
-    const e = db.expenses;
-    document.getElementById('view').innerHTML = review();
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-
-// Approval History
-function show_approval_history() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>['Approved','Rejected','Reimbursed'].includes(x.status)));
-    bindTables();
-    icons();
-}
-
-
-// Clarification Requests
-function show_clarification_requests() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Information required'));
-    bindTables();
-    icons();
-}
-
-
-// My Profile
-// Manager / My profile
-function show_my_profile() {
-    const e = db.expenses;
-    
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-
-// Notifications
-// Manager / Notifications
-function show_notifications() {
-    const e = db.expenses;
-    document.getElementById('view').innerHTML = panel('Notifications',db.logs.length?db.logs.slice(0,10).map(l=>`<p>${icon('bell')} ${esc(l.name)} · ${esc(l.reference)}</p>`).join(''):empty('All caught up'));
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-
-// Overview
-// Approval desk
-function show_overview() {
-    const e = db.expenses;
-    $('#metrics').innerHTML = metric('wallet',money(e.reduce((sum,x)=>sum+Number(x.amount),0)),'Expenses')+metric('clock',e.filter(x=>x.status.includes('Pending')).length,'Pending')+metric('stamp',e.filter(x=>x.status==='Approved').length,'Approved')+metric('banknote',money(e.filter(x=>x.status==='Reimbursed').reduce((sum,x)=>sum+Number(x.amount),0)),'Paid');
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Pending manager review'));
-    if ($('#trend')) $('#trend').innerHTML = chart();
-    bindTables();
-    icons();
-}
-
-
-// Pending Approvals
-function show_pending_approvals() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Pending manager review'));
-    bindTables();
-    icons();
-}
-
-
-// Settings
-// Manager / Settings
-function show_settings() {
-    const e = db.expenses;
-    
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-
-// Team Analytics
-// Manager / Team analytics
-function show_team_analytics() {
-    const e = db.expenses;
-    $('#trend').innerHTML = chart();
-    $('#records').innerHTML = expenseTable(e);
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-
-// Team Expenses
-function show_team_expenses() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>true));
-    bindTables();
-    icons();
-}
-
-
-// Team Members
-// Manager / Team members
-function show_team_members() {
-    const e = db.expenses;
-    document.getElementById('view').innerHTML = org('employees');
-    icons();
-    bindTables();
-    bindPreferences();
-    bindPermissions();
-}
-
-window.render = function render() {
-    switch (page) {
-        case "approval-details": show_approval_details(); break;
-        case "approval-history": show_approval_history(); break;
-        case "clarification-requests": show_clarification_requests(); break;
-        case "my-profile": show_my_profile(); break;
-        case "notifications": show_notifications(); break;
-        case "overview": show_overview(); break;
-        case "pending-approvals": show_pending_approvals(); break;
-        case "settings": show_settings(); break;
-        case "team-analytics": show_team_analytics(); break;
-        case "team-expenses": show_team_expenses(); break;
-        case "team-members": show_team_members(); break;
-    }
-}
-render();
-
-const profile = document.querySelector("#profile-form"); if(profile){ const saved=JSON.parse(localStorage.getItem("profile-"+role)||"{}"); for(const k of ["name","email"]) if(saved[k]) profile.elements[k].value=saved[k]; profile.onsubmit=e=>{e.preventDefault();localStorage.setItem("profile-"+role,JSON.stringify(Object.fromEntries(new FormData(profile))));toast("Preferences saved locally");};}
-});
-</script>{% endblock %}
+{% endblock %}

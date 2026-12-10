@@ -1,3 +1,6 @@
+# EXPENDUR - test_firestore.py
+# Manual database connection and CRUD test.
+
 
 from firebase_config import db
 from firebase_admin import firestore

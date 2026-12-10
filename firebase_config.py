@@ -1,3 +1,6 @@
+# EXPENDUR - firebase_config.py
+# Connects the server to Firebase.
+
 
 import firebase_admin
 

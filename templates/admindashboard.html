@@ -51,9 +51,7 @@
 
 {% elif page == 'my-profile' %}
 <!-- My Profile -->
-<section class='page-my-profile' aria-label='My profile'>
-  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
-</section>
+<section class='page-my-profile' aria-label='My profile'><div id="view"></div></section>
 
 {% elif page == 'notifications' %}
 <!-- Notifications -->
@@ -93,7 +91,7 @@
 {% endif %}
 {% endblock %}
 
-{% block scripts %}<script>
+{% block scripts %}<script defer src="/static/admin-live.js"></script><script>
 document.addEventListener("DOMContentLoaded", () => {
 // Admin pages and interactions
 
@@ -298,7 +296,9 @@ window.render = function render() {
         case "system-settings": show_system_settings(); break;
     }
 }
-render();
+if (['overview','employees','add-employee','edit-employee','employee-details','departments','department-details','audit-logs','expense-categories','my-profile','roles','permissions'].includes(page)) {
+    startLiveAdmin();
+} else render();
 
 const profile = document.querySelector("#profile-form"); if(profile){ const saved=JSON.parse(localStorage.getItem("profile-"+role)||"{}"); for(const k of ["name","email"]) if(saved[k]) profile.elements[k].value=saved[k]; profile.onsubmit=e=>{e.preventDefault();localStorage.setItem("profile-"+role,JSON.stringify(Object.fromEntries(new FormData(profile))));toast("Preferences saved locally");};}
 });

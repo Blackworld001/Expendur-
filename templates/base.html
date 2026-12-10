@@ -1,3 +1,107 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EXPENDUR — {{ title|default(page) }}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap">{% block styles %}{% endblock %}</head><body data-role="{{ role|default('') }}" data-page="{{ page }}">{% if role is defined %}<div class="shell" id="shell"><aside id="sidebar"><div class="side-top"><a class="brand" href="/{{role}}/">e<span>.</span><small>EXPENDUR</small></a><button id="collapse" aria-label="Toggle sidebar"><i data-lucide="chevron-left"></i></button></div><div class="role-label">{{role|upper}} / WORKSPACE</div><nav id="navigation">{% for p in pages %}<a href="/{{role}}/{{slug(p)}}" title="{{p}}" class="{{ 'active' if slug(p)==page else '' }}" data-nav="{{p}}"><i data-lucide="{{ nav_icons[p] }}"></i><span>{{p}}</span></a>{% endfor %}</nav><a class="logout" href="/login"><i data-lucide="log-out"></i><span>Switch role</span></a></aside><main class="workspace"><header class="top"><button id="mobile" aria-label="Open navigation"><i data-lucide="menu"></i></button><span class="eyebrow">{{role|upper}} / {{title|upper}}</span><div class="top-actions"><span class="demo">DEMO</span><a href="/{{role}}/notifications" aria-label="Notifications"><i data-lucide="bell"></i></a><a href="/{{role}}/my-profile" aria-label="Profile"><i data-lucide="circle-user-round"></i></a></div></header><section class="content"><div class="page-title"><h1><i data-lucide="{{ nav_icons[title] }}"></i> {{title}}</h1><span id="page-action"></span></div>{% block workspace %}{% endblock %}
-</section></main></div>{% else %}<header class="public-head"><a class="brand" href="/">e<span>.</span> <small>EXPENDUR</small></a><nav><a href="/#features">Features</a><a href="/#workflow">Workflow</a><a href="/#roles">Workspaces</a><a class="primary" href="/login">Sign in ↗</a></nav></header>{% block public_content %}{% endblock %}{% endif %}<div id="toast" role="status"></div><dialog id="dialog"><form id="dialog-form"><div id="dialog-content"></div><div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Confirm</button></div></form></dialog><script defer src="/static/main.js"></script>{% if role is defined %}<script defer src="/static/data.js"></script>{% else %}{% endif %}{% block scripts %}{% endblock %}</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EXPENDUR — {{ title|default(page) }}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static',filename='style.css') }}"
+    />
+    <script
+      defer
+      src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+    />
+    {% block styles %}{% endblock %}
+  </head>
+  <body data-role="{{ role|default('') }}" data-page="{{ page }}">
+    {% if role is defined %}
+    <div class="shell" id="shell">
+      <aside id="sidebar">
+        <div class="side-top">
+          <a class="brand" href="/{{role}}/"
+            >e<span>.</span><small>EXPENDUR</small></a
+          ><button id="collapse" aria-label="Toggle sidebar">
+            <i data-lucide="chevron-left"></i>
+          </button>
+        </div>
+        <div class="role-label">{{role|upper}} / WORKSPACE</div>
+        <nav id="navigation">
+          {% for p in pages %}<a
+            href="/{{role}}/{{slug(p)}}"
+            title="{{display_names.get(p,p)}}"
+            class="{{ 'active' if slug(p)==page else '' }}"
+            data-nav="{{p}}"
+            ><i data-lucide="{{ nav_icons[p] }}"></i><span>{{display_names.get(p,p)}}</span></a
+          >{% endfor %}
+        </nav>
+        <a class="logout" href="/login" id="logoutButton">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </a>
+      </aside>
+      <main class="workspace">
+        <header class="top">
+          <button id="mobile" aria-label="Open navigation">
+            <i data-lucide="menu"></i></button
+          ><span class="eyebrow">{{role|upper}} / {{title|upper}}</span>
+          <div class="top-actions">
+            {% if role == "finance" or role == "auditor" %}
 
+<span class="demo">DEMO</span>
+
+{% endif %}
+
+<a href="/{{role}}/notifications" aria-label="Notifications"<i data-lucide="bell"></i></a
+            ><a href="/{{role}}/my-profile" aria-label="Profile"
+              ><i data-lucide="circle-user-round"></i
+            ></a>
+          </div>
+        </header>
+        <section class="content">
+          <div class="page-title">
+            <h1><i data-lucide="{{ nav_icons[title] }}"></i> {{display_names.get(title,title)}}</h1>
+            <span id="page-action"></span>
+          </div>
+          {% block workspace %}{% endblock %}
+        </section>
+      </main>
+    </div>
+    {% else %}
+    <header class="public-head">
+      <a class="brand" href="/">e<span>.</span> <small>EXPENDUR</small></a>
+      <nav>
+        <a href="/#features">Features</a><a href="/#workflow">Workflow</a
+        ><a href="/#roles">Workspaces</a
+        ><a class="primary" href="/login">Sign in ↗</a>
+      </nav>
+    </header>
+    {% block public_content %}{% endblock %}{% endif %}
+    <div id="toast" role="status"></div>
+    <dialog id="dialog">
+      <form id="dialog-form">
+        <div class="form-dialog-heading">
+          <i data-lucide="clipboard-check" aria-hidden="true"></i>
+          <div><strong>Review details</strong><small>Check the information before confirming.</small></div>
+        </div>
+        <div id="dialog-content"></div>
+        <div class="actions">
+          <button type="button" data-close><i data-lucide="x"></i> Cancel</button
+          ><button class="primary"><i data-lucide="check"></i> Confirm</button>
+        </div>
+      </form>
+    </dialog>
+    <script defer src="/static/main.js"></script>
+    {% if role is defined and role != "manager" %}
+
+<script defer src="/static/data.js"></script>
+
+{% endif %}
+
+{% block scripts %}{% endblock %}
+  </body>
+</html>

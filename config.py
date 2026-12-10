@@ -1,3 +1,6 @@
+# EXPENDUR - config.py
+# Loads settings from the private environment file.
+
 
 import os
 from pathlib import Path
@@ -54,7 +57,7 @@ class Config:
         os.getenv("MAX_UPLOAD_MB", "10")
     )
 
-    MAX_CONTENT_LENGTH = MAX_UPLOAD_MB * 1024 * 1024
+    MAX_CONTENT_LENGTH = (MAX_UPLOAD_MB + 1) * 1024 * 1024
 
     ALLOWED_EXTENSIONS = {
         "png",
@@ -78,3 +81,23 @@ class Config:
 
     # AI configuration
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+    # Firebase Web Application Configuration
+    FIREBASE_WEB_API_KEY = os.getenv(
+        "FIREBASE_WEB_API_KEY"
+    )
+
+    FIREBASE_AUTH_DOMAIN = os.getenv(
+        "FIREBASE_AUTH_DOMAIN"
+    )
+
+    FIREBASE_STORAGE_BUCKET = os.getenv(
+        "FIREBASE_STORAGE_BUCKET"
+    )
+
+    FIREBASE_MESSAGING_SENDER_ID = os.getenv(
+        "FIREBASE_MESSAGING_SENDER_ID"
+    )
+
+    FIREBASE_APP_ID = os.getenv(
+        "FIREBASE_APP_ID"
+    )
