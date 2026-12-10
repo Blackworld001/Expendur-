@@ -1,0 +1,53 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase credentials
+credentials/
+serviceAccountKey.json
+firebase-service-account.json
+*firebase-adminsdk*.json
+
+# Private receipt uploads
+uploads/
+
+# AI and OCR model files
+models/
+.easyocr/
+*.pth
+
+# Logs
+logs/
+*.log
+
+# Testing files and caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

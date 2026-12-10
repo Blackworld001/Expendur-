@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% block workspace %}
+
+{% if page == 'audit-logs' %}
+<!-- Audit Logs -->
+<section class='page-audit-logs' aria-label='Audit logs'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'duplicate-comparison' %}
+<!-- Duplicate Comparison -->
+<section class='page-duplicate-comparison' aria-label='Duplicate comparison'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'duplicate-receipts' %}
+<!-- Duplicate Receipts -->
+<section class='page-duplicate-receipts' aria-label='Duplicate receipts'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'evidence-viewer' %}
+<!-- Evidence Viewer -->
+<section class='page-evidence-viewer' aria-label='Evidence viewer'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'fraud-alert-details' %}
+<!-- Fraud Alert Details -->
+<section class='page-fraud-alert-details' aria-label='Fraud alert details'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'fraud-alerts' %}
+<!-- Fraud Alerts -->
+<section class='page-fraud-alerts' aria-label='Fraud alerts'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'investigation-details' %}
+<!-- Investigation Details -->
+<section class='page-investigation-details' aria-label='Investigation details'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'investigation-history' %}
+<!-- Investigation History -->
+<section class='page-investigation-history' aria-label='Investigation history'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'investigations' %}
+<!-- Investigations -->
+<section class='page-investigations' aria-label='Investigations'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'my-profile' %}
+<!-- My Profile -->
+<section class='page-my-profile' aria-label='My profile'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% elif page == 'notifications' %}
+<!-- Notifications -->
+<section class='page-notifications' aria-label='Notifications'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'overview' %}
+<!-- Overview -->
+<section class="studio-heading"><i data-lucide="fingerprint"></i><h2>Investigation studio</h2><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
+</section><div class="split"><section class="panel"><h2>Risk alerts</h2><div id="records"></div></section><section class="panel"><h2>Quick access</h2><div class="tiles"><a class="tile" href="/auditor/fraud-alerts"><i data-lucide="{{ nav_icons['Fraud alerts'] }}"></i>Fraud alerts</a><a class="tile" href="/auditor/duplicate-receipts"><i data-lucide="{{ nav_icons['Duplicate receipts'] }}"></i>Compare receipts</a><a class="tile" href="/auditor/investigations"><i data-lucide="{{ nav_icons['Investigations'] }}"></i>Case files</a></div></section></div><div id="metrics" class="metrics"></div>
+
+{% elif page == 'receipt-forensics' %}
+<!-- Receipt Forensics -->
+<section class='page-receipt-forensics' aria-label='Receipt forensics'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'reports' %}
+<!-- Reports -->
+<section class='page-reports' aria-label='Reports'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'risk-analysis' %}
+<!-- Risk Analysis -->
+<section class='page-risk-analysis' aria-label='Risk analysis'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'settings' %}
+<!-- Settings -->
+<section class='page-settings' aria-label='Settings'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script>
+document.addEventListener("DOMContentLoaded", () => {
+// Auditor pages and interactions
+
+window.handleOrganization = function handleOrganization(b){if(b.dataset.org){let k=b.dataset.org,r=db[k].find(x=>x.id===b.dataset.record);modal(`<h2>${r?'Edit':'Add'} record</h2>${field('name',r?.name)}${k==='employees'?field('department',r?.department)+field('email',r?.email,'email'):''}${k==='policies'?field('limit',r?.limit,'number'):''}${k==='investigations'?'<label>Status<select name="status"><option>Open</option><option>Assigned</option><option>Resolved</option><option>Closed</option></select></label>':''}`,d=>{let obj={...Object.fromEntries(d),id:r?.id||`${k.slice(0,3).toUpperCase()}-${Date.now()}`,status:d.get('status')||r?.status||'Active'};db[k]=db[k].filter(x=>x.id!==obj.id);db[k].push(obj);log('Record saved',obj.id)})}if(b.dataset.toggle){let r=db[b.dataset.toggle].find(x=>x.id===b.dataset.record);r.status=r.status==='Active'?'Inactive':'Active';log('Status changed',r.id);render()}}
+
+
+// Audit Logs
+// Auditor / Audit logs
+function show_audit_logs() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Activity',table(db.logs,[['name','Action'],['reference','Reference'],['date','Time'],['status','Role']],()=>''));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Duplicate Comparison
+// Auditor / Duplicate comparison
+function show_duplicate_comparison() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = `<div class="split">${panel('Original',receipt(e[0]))}${panel('Potential match',receipt(e[1])+'<p>Demo similarity: 86%</p><button data-toast="Demo match reviewed">Review match</button>')}</div>`;
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Duplicate Receipts
+// Auditor / Duplicate receipts
+function show_duplicate_receipts() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Potential matches · demo',table(e.slice(0,3),expenseCols,r=>detail(r,'duplicate-comparison')));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Evidence Viewer
+// Auditor / Evidence viewer
+function show_evidence_viewer() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = analysis();
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Fraud Alert Details
+// Auditor / Fraud alert details
+function show_fraud_alert_details() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = analysis();
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Fraud Alerts
+// Auditor / Fraud alerts
+function show_fraud_alerts() {
+    const e = db.expenses;
+    $('#records').innerHTML = expenseTable(e.filter(x=>x.risk>=60));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Investigation Details
+// Auditor / Investigation details
+function show_investigation_details() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Case files',`<button data-org="investigations">${icon('plus')} Open case</button>${table(db.investigations,[['id','Case'],['name','Finding'],['status','Status']],r=>`<button data-org="investigations" data-record="${r.id}">${icon('pencil')}</button>`)}`);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Investigation History
+// Auditor / Investigation history
+function show_investigation_history() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Case files',`<button data-org="investigations">${icon('plus')} Open case</button>${table(db.investigations,[['id','Case'],['name','Finding'],['status','Status']],r=>`<button data-org="investigations" data-record="${r.id}">${icon('pencil')}</button>`)}`);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Investigations
+// Auditor / Investigations
+function show_investigations() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Case files',`<button data-org="investigations">${icon('plus')} Open case</button>${table(db.investigations,[['id','Case'],['name','Finding'],['status','Status']],r=>`<button data-org="investigations" data-record="${r.id}">${icon('pencil')}</button>`)}`);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// My Profile
+// Auditor / My profile
+function show_my_profile() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Notifications
+// Auditor / Notifications
+function show_notifications() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Notifications',db.logs.length?db.logs.slice(0,10).map(l=>`<p>${icon('bell')} ${esc(l.name)} · ${esc(l.reference)}</p>`).join(''):empty('All caught up'));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Overview
+// Investigation studio
+function show_overview() {
+    const e = db.expenses;
+    $('#metrics').innerHTML = metric('shield-alert',e.filter(x=>x.risk>=60).length,'High risk')+metric('folder-search',db.investigations.length,'Cases')+metric('copy',3,'Demo matches')+metric('file-search',e.length,'Receipts');
+    $('#records').innerHTML = expenseTable(e.filter(x=>x.risk>=60));
+    if ($('#trend')) $('#trend').innerHTML = chart();
+    bindTables();
+    icons();
+}
+
+
+// Receipt Forensics
+// Auditor / Receipt forensics
+function show_receipt_forensics() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = analysis();
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Reports
+// Auditor / Reports
+function show_reports() {
+    const e = db.expenses;
+    $('#trend').innerHTML = chart();
+    $('#records').innerHTML = expenseTable(e);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Risk Analysis
+// Auditor / Risk analysis
+function show_risk_analysis() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = analysis();
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Settings
+// Auditor / Settings
+function show_settings() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+window.render = function render() {
+    switch (page) {
+        case "audit-logs": show_audit_logs(); break;
+        case "duplicate-comparison": show_duplicate_comparison(); break;
+        case "duplicate-receipts": show_duplicate_receipts(); break;
+        case "evidence-viewer": show_evidence_viewer(); break;
+        case "fraud-alert-details": show_fraud_alert_details(); break;
+        case "fraud-alerts": show_fraud_alerts(); break;
+        case "investigation-details": show_investigation_details(); break;
+        case "investigation-history": show_investigation_history(); break;
+        case "investigations": show_investigations(); break;
+        case "my-profile": show_my_profile(); break;
+        case "notifications": show_notifications(); break;
+        case "overview": show_overview(); break;
+        case "receipt-forensics": show_receipt_forensics(); break;
+        case "reports": show_reports(); break;
+        case "risk-analysis": show_risk_analysis(); break;
+        case "settings": show_settings(); break;
+    }
+}
+render();
+
+const profile = document.querySelector("#profile-form"); if(profile){ const saved=JSON.parse(localStorage.getItem("profile-"+role)||"{}"); for(const k of ["name","email"]) if(saved[k]) profile.elements[k].value=saved[k]; profile.onsubmit=e=>{e.preventDefault();localStorage.setItem("profile-"+role,JSON.stringify(Object.fromEntries(new FormData(profile))));toast("Preferences saved locally");};}
+});
+</script>{% endblock %}

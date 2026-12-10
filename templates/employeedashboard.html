@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% block workspace %}
+
+{% if page == 'drafts' %}
+<!-- Drafts -->
+<section class="panel ledger-page"><h2>Drafts</h2><div id="records"></div></section>
+
+{% elif page == 'edit-expense' %}
+<!-- Edit Expense -->
+<div class="split"><section class="panel"><h2>Expense record</h2><form id="expense-form" class="form-grid"><label>Title<input name="title" required></label><label>Merchant<input name="merchant" required></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Date<input name="date" type="date" required></label><label>Category<select name="category" id="category"></select></label><label>Payment method<select name="method"><option>Card</option><option>Cash</option><option>UPI</option></select></label><label class="wide">Notes<textarea name="notes"></textarea></label><div class="wide" id="attachment"></div><div class="actions wide"><button name="mode" value="Draft">Save draft</button><button class="primary" name="mode" value="Pending manager review"><i data-lucide="send"></i> Submit</button></div></form></section><section class="panel"><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
+<h2>Receipt to ledger</h2></section></div>
+
+{% elif page == 'expense-details' %}
+<!-- Expense Details -->
+<section class='page-expense-details' aria-label='Expense details'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'expense-history' %}
+<!-- Expense History -->
+<section class="panel ledger-page"><h2>Expense history</h2><div id="records"></div></section>
+
+{% elif page == 'my-expenses' %}
+<!-- My Expenses -->
+<section class="panel ledger-page"><h2>My expenses</h2><div id="records"></div></section>
+
+{% elif page == 'my-profile' %}
+<!-- My Profile -->
+<section class='page-my-profile' aria-label='My profile'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% elif page == 'new-expense' %}
+<!-- New Expense -->
+<div class="split"><section class="panel"><h2>Expense record</h2><form id="expense-form" class="form-grid"><label>Title<input name="title" required></label><label>Merchant<input name="merchant" required></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Date<input name="date" type="date" required></label><label>Category<select name="category" id="category"></select></label><label>Payment method<select name="method"><option>Card</option><option>Cash</option><option>UPI</option></select></label><label class="wide">Notes<textarea name="notes"></textarea></label><div class="wide" id="attachment"></div><div class="actions wide"><button name="mode" value="Draft">Save draft</button><button class="primary" name="mode" value="Pending manager review"><i data-lucide="send"></i> Submit</button></div></form></section><section class="panel"><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
+<h2>Receipt to ledger</h2></section></div>
+
+{% elif page == 'notifications' %}
+<!-- Notifications -->
+<section class='page-notifications' aria-label='Notifications'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'overview' %}
+<!-- Overview -->
+<section class="studio-heading"><i data-lucide="wallet"></i><h2>Personal ledger</h2><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
+</section><div id="metrics" class="metrics"></div><div class="split"><section class="panel"><h2>Spending trend</h2><div id="trend"></div></section><section class="panel"><h2>Quick access</h2><div class="tiles"><a class="tile" href="/employee/new-expense"><i data-lucide="{{ nav_icons['New expense'] }}"></i>New expense</a><a class="tile" href="/employee/receipt-upload"><i data-lucide="{{ nav_icons['Receipt upload'] }}"></i>Upload receipt</a><a class="tile" href="/employee/my-expenses"><i data-lucide="{{ nav_icons['My expenses'] }}"></i>My expenses</a></div></section></div><section class="panel"><h2>Recent transactions</h2><div id="records"></div></section>
+
+{% elif page == 'receipt-upload' %}
+<!-- Receipt Upload -->
+<section class='page-receipt-upload' aria-label='Receipt upload'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'receipt-vault' %}
+<!-- Receipt Vault -->
+<section class='page-receipt-vault' aria-label='Receipt vault'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'receipt-verification' %}
+<!-- Receipt Verification -->
+<section class='page-receipt-verification' aria-label='Receipt verification'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'reimbursements' %}
+<!-- Reimbursements -->
+<section class="panel ledger-page"><h2>Reimbursements</h2><div id="records"></div></section>
+
+{% elif page == 'settings' %}
+<!-- Settings -->
+<section class='page-settings' aria-label='Settings'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script>
+document.addEventListener("DOMContentLoaded", () => {
+// Employee pages and interactions
+
+function bindExpenseForm(){let f=$('#expense-form');if(f)f.onsubmit=ev=>{ev.preventDefault();let d=Object.fromEntries(new FormData(f));if(Number(d.amount)<=0)return toast('Enter a positive amount');let r={...d,id:page==='edit-expense'?selected().id:`EXP-${Date.now()}`,amount:Number(d.amount),status:ev.submitter.value,risk:0,employee:'Demo Employee'};db.expenses=db.expenses.filter(x=>x.id!==r.id);db.expenses.unshift(r);log(r.status,r.id);location.href='/employee/my-expenses'};}
+
+
+function bindReceiptUpload(){let file=$('#file');if(file){let show=f=>{if(!f||!(/image\//.test(f.type)||f.type==='application/pdf')||f.size>10*1024*1024)return toast('Choose an image or PDF under 10 MB');let url=URL.createObjectURL(f);$('#preview').innerHTML=f.type==='application/pdf'?`<object data="${url}" type="application/pdf" width="100%" height="300"></object>`:`<img class="preview" src="${url}" alt="Uploaded receipt">`};file.onchange=()=>show(file.files[0]);$('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();show(e.dataTransfer.files[0])};let angle=0,scale=1;$('#rotate').onclick=()=>{let im=$('.preview');if(im)im.style.transform=`rotate(${angle+=90}deg) scale(${scale})`};$('#zoom').onclick=()=>{let im=$('.preview');if(im)im.style.transform=`rotate(${angle}deg) scale(${scale=scale===1?1.25:1})`}}}
+
+
+window.handleDecision = function handleDecision(b){if(b.dataset.decision){let r=db.expenses.find(x=>x.id===b.dataset.id),s=b.dataset.decision;modal(`<h2>${esc(b.textContent.trim())}</h2><p>${esc(r.id)} · ${money(r.amount)}</p><label>Remarks<textarea name="remarks" ${['Rejected','Information required'].includes(s)?'required':''}></textarea></label>${s==='Reimbursed'?field('Payment reference'):''}`,d=>{r.status=s;r.notes=d.get('remarks');if(s==='Reimbursed')r.paymentReference=d.get('Payment reference');log(s,r.id)})}}
+
+
+// Drafts
+function show_drafts() {
+    const e = db.expenses;
+    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Draft'));
+    bindTables();
+    icons();
+}
+
+
+// Edit Expense
+function show_edit_expense() {
+    const record = selected();
+    const form = $('#expense-form');
+    $('#category').innerHTML = db.categories.filter(c=>c.status==='Active').map(c=>`<option>${esc(c.name)}</option>`).join('');
+    for (const name of ['title','merchant','amount','date','category','method','notes']) {
+        if (record[name] != null) form.elements[name].value = record[name];
+    }
+    if (!form.elements.date.value) form.elements.date.value = new Date().toISOString().slice(0,10);
+    $('#attachment').innerHTML = upload();
+    bindExpenseForm();
+    bindReceiptUpload();
+    icons();
+}
+
+
+// Expense Details
+// Employee / Expense details
+function show_expense_details() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = review();
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Expense History
+function show_expense_history() {
+    const e = db.expenses;
+    $('#records').innerHTML = expenseTable(e.filter(x=>true));
+    bindTables();
+    icons();
+}
+
+
+// My Expenses
+function show_my_expenses() {
+    const e = db.expenses;
+    $('#records').innerHTML = expenseTable(e.filter(x=>true));
+    bindTables();
+    icons();
+}
+
+
+// My Profile
+// Employee / My profile
+function show_my_profile() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// New Expense
+function show_new_expense() {
+    const record = {};
+    const form = $('#expense-form');
+    $('#category').innerHTML = db.categories.filter(c=>c.status==='Active').map(c=>`<option>${esc(c.name)}</option>`).join('');
+    for (const name of ['title','merchant','amount','date','category','method','notes']) {
+        if (record[name] != null) form.elements[name].value = record[name];
+    }
+    if (!form.elements.date.value) form.elements.date.value = new Date().toISOString().slice(0,10);
+    $('#attachment').innerHTML = upload();
+    bindExpenseForm();
+    bindReceiptUpload();
+    icons();
+}
+
+
+// Notifications
+// Employee / Notifications
+function show_notifications() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Notifications',db.logs.length?db.logs.slice(0,10).map(l=>`<p>${icon('bell')} ${esc(l.name)} · ${esc(l.reference)}</p>`).join(''):empty('All caught up'));
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Overview
+// Personal ledger
+function show_overview() {
+    const e = db.expenses;
+    $('#metrics').innerHTML = metric('wallet',money(e.reduce((sum,x)=>sum+Number(x.amount),0)),'Expenses')+metric('clock',e.filter(x=>x.status.includes('Pending')).length,'Pending')+metric('stamp',e.filter(x=>x.status==='Approved').length,'Approved')+metric('banknote',money(e.filter(x=>x.status==='Reimbursed').reduce((sum,x)=>sum+Number(x.amount),0)),'Paid');
+    $('#records').innerHTML = expenseTable(e.slice(0,8));
+    if ($('#trend')) $('#trend').innerHTML = chart();
+    bindTables();
+    icons();
+}
+
+
+// Receipt Upload
+// Employee / Receipt upload
+function show_receipt_upload() {
+    const e = db.expenses;
+    $('#receipt-upload').innerHTML = upload();
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Receipt Vault
+// Employee / Receipt vault
+function show_receipt_vault() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Receipt vault',`<div class="tiles">${e.slice(0,10).map(r=>`<a href="/${role}/receipt-verification?id=${r.id}">${receipt(r)}</a>`).join('')}</div>`);
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Receipt Verification
+// Employee / Receipt verification
+function show_receipt_verification() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = analysis();
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Reimbursements
+function show_reimbursements() {
+    const e = db.expenses;
+    $('#records').innerHTML = expenseTable(e.filter(x=>['Approved','Reimbursed'].includes(x.status)));
+    bindTables();
+    icons();
+}
+
+
+// Settings
+// Employee / Settings
+function show_settings() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindExpenseForm();
+    bindReceiptUpload();
+    bindPreferences();
+    bindPermissions();
+}
+
+window.render = function render() {
+    switch (page) {
+        case "drafts": show_drafts(); break;
+        case "edit-expense": show_edit_expense(); break;
+        case "expense-details": show_expense_details(); break;
+        case "expense-history": show_expense_history(); break;
+        case "my-expenses": show_my_expenses(); break;
+        case "my-profile": show_my_profile(); break;
+        case "new-expense": show_new_expense(); break;
+        case "notifications": show_notifications(); break;
+        case "overview": show_overview(); break;
+        case "receipt-upload": show_receipt_upload(); break;
+        case "receipt-vault": show_receipt_vault(); break;
+        case "receipt-verification": show_receipt_verification(); break;
+        case "reimbursements": show_reimbursements(); break;
+        case "settings": show_settings(); break;
+    }
+}
+render();
+
+const profile = document.querySelector("#profile-form"); if(profile){ const saved=JSON.parse(localStorage.getItem("profile-"+role)||"{}"); for(const k of ["name","email"]) if(saved[k]) profile.elements[k].value=saved[k]; profile.onsubmit=e=>{e.preventDefault();localStorage.setItem("profile-"+role,JSON.stringify(Object.fromEntries(new FormData(profile))));toast("Preferences saved locally");};}
+});
+</script>{% endblock %}

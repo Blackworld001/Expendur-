@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block public_content %}
+{% if page == 'login' %}
+<main class="login"><div class="login-art"><svg class="artwork" viewBox="0 0 420 330" role="img" aria-label="Secure financial access illustration"><circle cx="210" cy="165" r="140" fill="#37308f"/><circle cx="210" cy="165" r="155" fill="none" stroke="#8b83f6" stroke-dasharray="4 9"/><g transform="rotate(-15 190 145)"><rect x="75" y="75" width="240" height="145" rx="15" fill="#8b83f6"/></g><g transform="rotate(9 210 165)"><rect x="105" y="105" width="240" height="145" rx="15" fill="#ffd8bf"/><rect x="126" y="126" width="42" height="29" rx="5" fill="#f4a77e"/><path d="M130 192 H245 M130 209 H200" stroke="#24246b" stroke-width="7" stroke-linecap="round"/></g><circle cx="300" cy="235" r="55" fill="#5145e5" stroke="#e9e6ff" stroke-width="4"/><rect x="278" y="229" width="44" height="35" rx="7" fill="white"/><path d="M286 229 V215 A14 14 0 0 1 314 215 V229" fill="none" stroke="white" stroke-width="7"/><circle cx="300" cy="244" r="4" fill="#5145e5"/></svg><h2>Financial clarity starts here.</h2></div><form id="login-form" class="login-form"><span class="eyebrow">DEMO WORKSPACE</span><h1>Welcome back.</h1><label>Email<input type="email" placeholder="name@example.com"></label><label>Password<input type="password" placeholder="Demo only" id="password"></label><button type="button" id="show-password">Show password</button><label>Preview role<select id="demo-role">{% for r in roles %}<option value="{{r}}">{{r|title}}</option>{% endfor %}</select></label><button class="primary">Enter workspace ↗</button><a href="/forgot-password">Forgot password?</a><small>No real authentication. Use fictional data only.</small></form></main>
+{% elif page == 'forgot-password' %}
+<main class='error'><i data-lucide='mail-question'></i><h1>Forgot Password</h1><form id="reset-form"><label>Email<input type="email" required></label><button class="primary">Request demo reset</button></form><a href='/login'>Return to sign in ↗</a></main>
+{% elif page == 'not-found' %}
+<main class='error'><i data-lucide='file-question'></i><h1>Not Found</h1><a href='/login'>Return to sign in ↗</a></main>
+{% elif page == 'reset-password' %}
+<main class='error'><i data-lucide='key-round'></i><h1>Reset Password</h1><form id="reset-form"><label>Email<input type="email" required></label><button class="primary">Request demo reset</button></form><a href='/login'>Return to sign in ↗</a></main>
+{% elif page == 'session-expired' %}
+<main class='error'><i data-lucide='timer-off'></i><h1>Session Expired</h1><a href='/login'>Return to sign in ↗</a></main>
+{% elif page == 'unauthorized' %}
+<main class='error'><i data-lucide='shield-off'></i><h1>Unauthorized</h1><a href='/login'>Return to sign in ↗</a></main>
+{% endif %}{% endblock %}
+{% block scripts %}<script>document.addEventListener("DOMContentLoaded",()=>{if($('#login-form')){$('#login-form').onsubmit=e=>{e.preventDefault();location.href='/'+$('#demo-role').value+'/'};$('#show-password').onclick=()=>{$('#password').type=$('#password').type==='password'?'text':'password'}}if($('#reset-form'))$('#reset-form').onsubmit=e=>{e.preventDefault();toast('Demo only — no email sent')};
+icons();
+});</script>{% endblock %}

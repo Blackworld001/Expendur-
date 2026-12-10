@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% block workspace %}
+
+{% if page == 'add-employee' %}
+<!-- Add Employee -->
+<section class='page-add-employee' aria-label='Add employee'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'audit-logs' %}
+<!-- Audit Logs -->
+<section class='page-audit-logs' aria-label='Audit logs'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'department-details' %}
+<!-- Department Details -->
+<section class='page-department-details' aria-label='Department details'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'departments' %}
+<!-- Departments -->
+<section class='page-departments' aria-label='Departments'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'edit-employee' %}
+<!-- Edit Employee -->
+<section class='page-edit-employee' aria-label='Edit employee'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'employee-details' %}
+<!-- Employee Details -->
+<section class='page-employee-details' aria-label='Employee details'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'employees' %}
+<!-- Employees -->
+<section class='page-employees' aria-label='Employees'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'expense-categories' %}
+<!-- Expense Categories -->
+<section class='page-expense-categories' aria-label='Expense categories'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'my-profile' %}
+<!-- My Profile -->
+<section class='page-my-profile' aria-label='My profile'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% elif page == 'notifications' %}
+<!-- Notifications -->
+<section class='page-notifications' aria-label='Notifications'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'overview' %}
+<!-- Overview -->
+<section class="studio-heading"><i data-lucide="building-2"></i><h2>Organization workspace</h2><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
+</section><div id="metrics" class="metrics"></div><div class="split"><section class="panel"><h2>Employee directory</h2><div id="records"></div></section><section class="panel"><h2>Quick access</h2><div class="tiles"><a class="tile" href="/admin/employees"><i data-lucide="{{ nav_icons['Employees'] }}"></i>Directory</a><a class="tile" href="/admin/departments"><i data-lucide="{{ nav_icons['Departments'] }}"></i>Departments</a><a class="tile" href="/admin/permissions"><i data-lucide="{{ nav_icons['Permissions'] }}"></i>Permissions</a></div></section></div>
+
+{% elif page == 'permissions' %}
+<!-- Permissions -->
+<section class='page-permissions' aria-label='Permissions'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'policies' %}
+<!-- Policies -->
+<section class='page-policies' aria-label='Policies'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'roles' %}
+<!-- Roles -->
+<section class='page-roles' aria-label='Roles'>
+  <div id='view'></div>
+</section>
+
+{% elif page == 'system-settings' %}
+<!-- System Settings -->
+<section class='page-system-settings' aria-label='System settings'>
+  <section class="panel"><h2>Workspace preferences</h2><form id="profile-form" class="form-grid"><label>Display name<input name="name" value="Demo user" required></label><label>Email<input name="email" type="email" value="demo@example.test" required></label><button class="primary">Save preferences</button></form><button id="reset-demo" type="button">Reset demo data</button></section><div id="view"></div>
+</section>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script>
+document.addEventListener("DOMContentLoaded", () => {
+// Admin pages and interactions
+
+window.handleOrganization = function handleOrganization(b){if(b.dataset.org){let k=b.dataset.org,r=db[k].find(x=>x.id===b.dataset.record);modal(`<h2>${r?'Edit':'Add'} record</h2>${field('name',r?.name)}${k==='employees'?field('department',r?.department)+field('email',r?.email,'email'):''}${k==='policies'?field('limit',r?.limit,'number'):''}${k==='investigations'?'<label>Status<select name="status"><option>Open</option><option>Assigned</option><option>Resolved</option><option>Closed</option></select></label>':''}`,d=>{let obj={...Object.fromEntries(d),id:r?.id||`${k.slice(0,3).toUpperCase()}-${Date.now()}`,status:d.get('status')||r?.status||'Active'};db[k]=db[k].filter(x=>x.id!==obj.id);db[k].push(obj);log('Record saved',obj.id)})}if(b.dataset.toggle){let r=db[b.dataset.toggle].find(x=>x.id===b.dataset.record);r.status=r.status==='Active'?'Inactive':'Active';log('Status changed',r.id);render()}}
+
+
+// Add Employee
+// Admin / Add employee
+function show_add_employee() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('employees');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Audit Logs
+// Admin / Audit logs
+function show_audit_logs() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Activity',table(db.logs,[['name','Action'],['reference','Reference'],['date','Time'],['status','Role']],()=>''));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Department Details
+// Admin / Department details
+function show_department_details() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('departments');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Departments
+// Admin / Departments
+function show_departments() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('departments');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Edit Employee
+// Admin / Edit employee
+function show_edit_employee() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('employees');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Employee Details
+// Admin / Employee details
+function show_employee_details() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('employees');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Employees
+// Admin / Employees
+function show_employees() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('employees');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Expense Categories
+// Admin / Expense categories
+function show_expense_categories() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('categories');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// My Profile
+// Admin / My profile
+function show_my_profile() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Notifications
+// Admin / Notifications
+function show_notifications() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Notifications',db.logs.length?db.logs.slice(0,10).map(l=>`<p>${icon('bell')} ${esc(l.name)} · ${esc(l.reference)}</p>`).join(''):empty('All caught up'));
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Overview
+// Organization workspace
+function show_overview() {
+    const e = db.expenses;
+    $('#metrics').innerHTML = metric('users-round',db.employees.length,'Employees')+metric('building-2',db.departments.length,'Departments')+metric('shield',5,'Roles')+metric('tags',db.categories.length,'Categories');
+    $('#records').innerHTML = table(db.employees.slice(0,8),[['name','Name'],['department','Department'],['status','Status']],row=>detail(row,'employee-details'));
+    if ($('#trend')) $('#trend').innerHTML = chart();
+    bindTables();
+    icons();
+}
+
+
+// Permissions
+// Admin / Permissions
+function show_permissions() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Demo permissions',`<table><tr><th>Permission</th>${['Employee','Manager','Finance','Auditor','Admin'].map(x=>`<th>${x}</th>`).join('')}</tr>${['Submit expense','Review claims','Manage payments','Investigate','Manage users'].map((x,i)=>`<tr><td>${x}</td>${Array.from({length:5},(_,j)=>`<td><input type="checkbox" aria-label="${x} role ${j+1}" data-perm="${i}-${j}" ${localStorage.getItem('perm-'+i+'-'+j)==='true'?'checked':''}></td>`).join('')}</tr>`).join('')}</table>`);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Policies
+// Admin / Policies
+function show_policies() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = org('policies');
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// Roles
+// Admin / Roles
+function show_roles() {
+    const e = db.expenses;
+    document.getElementById('view').innerHTML = panel('Demo permissions',`<table><tr><th>Permission</th>${['Employee','Manager','Finance','Auditor','Admin'].map(x=>`<th>${x}</th>`).join('')}</tr>${['Submit expense','Review claims','Manage payments','Investigate','Manage users'].map((x,i)=>`<tr><td>${x}</td>${Array.from({length:5},(_,j)=>`<td><input type="checkbox" aria-label="${x} role ${j+1}" data-perm="${i}-${j}" ${localStorage.getItem('perm-'+i+'-'+j)==='true'?'checked':''}></td>`).join('')}</tr>`).join('')}</table>`);
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+
+// System Settings
+// Admin / System settings
+function show_system_settings() {
+    const e = db.expenses;
+    
+    icons();
+    bindTables();
+    bindPreferences();
+    bindPermissions();
+}
+
+window.render = function render() {
+    switch (page) {
+        case "add-employee": show_add_employee(); break;
+        case "audit-logs": show_audit_logs(); break;
+        case "department-details": show_department_details(); break;
+        case "departments": show_departments(); break;
+        case "edit-employee": show_edit_employee(); break;
+        case "employee-details": show_employee_details(); break;
+        case "employees": show_employees(); break;
+        case "expense-categories": show_expense_categories(); break;
+        case "my-profile": show_my_profile(); break;
+        case "notifications": show_notifications(); break;
+        case "overview": show_overview(); break;
+        case "permissions": show_permissions(); break;
+        case "policies": show_policies(); break;
+        case "roles": show_roles(); break;
+        case "system-settings": show_system_settings(); break;
+    }
+}
+render();
+
+const profile = document.querySelector("#profile-form"); if(profile){ const saved=JSON.parse(localStorage.getItem("profile-"+role)||"{}"); for(const k of ["name","email"]) if(saved[k]) profile.elements[k].value=saved[k]; profile.onsubmit=e=>{e.preventDefault();localStorage.setItem("profile-"+role,JSON.stringify(Object.fromEntries(new FormData(profile))));toast("Preferences saved locally");};}
+});
+</script>{% endblock %}
