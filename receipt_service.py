@@ -33,14 +33,8 @@ from firebase_admin import firestore
 from werkzeug.utils import secure_filename
 from PIL import Image, UnidentifiedImageError
 from pypdf import PdfReader
-
 from firebase_config import db
 from security import require_roles
-from ocr_service import process_receipt
-from datetime import date
-from threading import Lock
-
-
 # ==================================================
 # 1. Blueprint Configuration
 # ==================================================
@@ -772,19 +766,6 @@ def receipt_health():
 # 16. OCR authorization and comparison
 # ==================================================
 
-_scan_lock = Lock()
-
-
-def owned_receipt(receipt_id):
-    reference = receipts_collection.document(receipt_id)
-    snapshot = reference.get(timeout=10)
-    receipt = snapshot.to_dict() if snapshot.exists else None
-    if not receipt or receipt.get("employee_uid") != session["uid"]:
-        raise LookupError("Receipt not found.")
-    expense_ref, expense = get_employee_expense(receipt["expense_id"], session["uid"])
-    if receipt_id not in expense.get("receipt_ids", []):
-        raise LookupError("Receipt not found.")
-    return reference, receipt, expense_ref, expense
 
 
 def compare_fields(fields, expense):
@@ -799,26 +780,7 @@ def compare_fields(fields, expense):
     return result
 
 
-@firestore.transactional
-def save_ocr(transaction, reference, expense_ref, uid, updates, action):
-    """Recheck ownership and draft state at commit time."""
-    receipt = reference.get(transaction=transaction).to_dict() or {}
-    expense = expense_ref.get(transaction=transaction).to_dict() or {}
-    if receipt.get("employee_uid") != uid or expense.get("employee_uid") != uid or reference.id not in expense.get("receipt_ids", []):
-        raise LookupError("Receipt not found.")
-    if expense.get("status") != "Draft":
-        raise ValueError("Only draft receipts can be changed.")
-    if action == "OCR_SCANNED" and receipt.get("ocr_result"):
-        return
-    if action == "OCR_REVIEWED" and not receipt.get("ocr_result"):
-        raise ValueError("Scan the receipt first.")
-    transaction.update(reference, {**updates, "updated_at": firestore.SERVER_TIMESTAMP})
-    transaction.create(history_collection.document(), {
-        "expense_id": expense_ref.id, "performed_by": uid,
-        "action": action, "previous_status": "Draft", "new_status": "Draft",
-        "description": "Receipt OCR processed" if action == "OCR_SCANNED" else "Employee reviewed receipt OCR fields",
-        "created_at": firestore.SERVER_TIMESTAMP
-    })
+
 
 
 # ==================================================
@@ -830,37 +792,7 @@ def save_ocr(transaction, reference, expense_ref, uid, updates, action):
 def scan_receipt(receipt_id):
     return jsonify(success=False, message="OCR is reserved for the upcoming manager review workflow."), 403
 
-def _legacy_scan_receipt(receipt_id):
-    if not _scan_lock.acquire(blocking=False):
-        return jsonify(success=False, message="Another receipt is being scanned. Try again shortly."), 409
-    try:
-        reference, receipt, expense_ref, expense = owned_receipt(receipt_id)
-        if receipt.get("ocr_result"):
-            return jsonify(success=True, message="Existing OCR result reused.")
-        if expense.get("status") != "Draft":
-            raise ValueError("Only draft receipts can be scanned.")
-        directory = get_receipt_directory()
-        path = (directory / receipt["stored_filename"]).resolve()
-        if path.parent != directory or not path.is_file():
-            raise LookupError("Original receipt file is unavailable.")
-        result = process_receipt(path)
-        fields = result["extracted_fields"]
-        save_ocr(db.transaction(), reference, expense_ref, session["uid"], {
-            "ocr_result": result, "ocr_status": "Completed",
-            "ocr_text": result["ocr_text"], "extracted_merchant": fields.get("merchant"),
-            "extracted_amount_minor": fields.get("amount_minor"), "extracted_date": fields.get("date"),
-            "verification_status": "Pending employee review"
-        }, "OCR_SCANNED")
-        return jsonify(success=True, message="Receipt scanned. Review the extracted information.")
-    except LookupError as error:
-        return jsonify(success=False, message=str(error)), 404
-    except ValueError as error:
-        return jsonify(success=False, message=str(error)), 400
-    except Exception:
-        current_app.logger.exception("OCR processing failed")
-        return jsonify(success=False, message="OCR failed. Check the receipt and try again."), 503
-    finally:
-        _scan_lock.release()
+
 
 
 # ==================================================
@@ -871,36 +803,3 @@ def _legacy_scan_receipt(receipt_id):
 @require_roles("employee")
 def review_receipt(receipt_id):
     return jsonify(success=False, message="Receipt verification is reserved for authorized reviewers."), 403
-
-def _legacy_review_receipt(receipt_id):
-    try:
-        reference, receipt, expense_ref, expense = owned_receipt(receipt_id)
-        data = request.get_json(silent=True)
-        if not isinstance(data, dict):
-            raise ValueError("Invalid review data.")
-        fields = {}
-        for key, limit in (("merchant", 120), ("invoice_number", 80), ("date", 10)):
-            value = data.get(key)
-            if value is not None and (not isinstance(value, str) or len(value) > limit):
-                raise ValueError("Invalid " + key)
-            fields[key] = value.strip() or None if value else None
-        if fields["date"]:
-            fields["date"] = date.fromisoformat(fields["date"]).isoformat()
-        for key in ("amount_minor", "tax_amount_minor"):
-            value = data.get(key)
-            if value is not None and (type(value) is not int or not 0 <= value <= 100_000_000_000):
-                raise ValueError("Invalid " + key)
-            fields[key] = value
-        save_ocr(db.transaction(), reference, expense_ref, session["uid"], {
-            "reviewed_fields": fields, "reviewed_by": session["uid"],
-            "reviewed_at": firestore.SERVER_TIMESTAMP,
-            "verification_status": "Employee reviewed"
-        }, "OCR_REVIEWED")
-        return jsonify(success=True, message="Review saved. Original OCR retained.")
-    except LookupError as error:
-        return jsonify(success=False, message=str(error)), 404
-    except ValueError as error:
-        return jsonify(success=False, message=str(error)), 400
-    except Exception:
-        current_app.logger.exception("OCR review failed")
-        return jsonify(success=False, message="Unable to save review."), 503

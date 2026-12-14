@@ -9,7 +9,7 @@ from pathlib import Path
 from threading import Lock
 
 MAX_SIDE = 2600
-MAX_PAGES = 5
+MAX_PAGES = 20
 MAX_TEXT = 30000
 _lock = Lock()
 _reader = None
@@ -216,12 +216,4 @@ def process_receipt(file_path, profile='latin'):
         raise ValueError('No readable text detected.')
     return {'ocr_text': '\n'.join(lines)[:MAX_TEXT], 'recognition_confidence': round(sum(scores)/len(scores), 4), 'pages_processed': pages, 'extracted_fields': extract_fields(lines), 'requires_review': True, 'engine_version': '2.0', 'language_profile': profile}
 
-# 11. Standalone tests do not write to Firestore.
-if __name__ == '__main__':
-    import argparse
-    import json
-    parser = argparse.ArgumentParser()
-    parser.add_argument('receipt')
-    parser.add_argument('--profile', choices=PROFILES, default='latin')
-    args = parser.parse_args()
-    print(json.dumps(process_receipt(args.receipt, args.profile), indent=2, ensure_ascii=False))
+

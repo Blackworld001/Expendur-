@@ -178,29 +178,806 @@
             </div>${link}
         </section>`;
     }
+    
 
-    // Display only the requested, authorized expense and its activity history.
-    async function renderDetails() {
-        if (!expenseId) throw new Error('Choose an expense from My expenses.');
-        const { expense } = await api(expensePath(expenseId));
-        const { history } = await api(expensePath(expenseId) + '/history');
-        const fields = [['Reference', expense.id], ['Title', expense.title], ['Merchant', expense.merchant],
-            ['Amount', money(expense.amount)], ['Date', expense.date], ['Category', expense.category],
-            ['Payment method', expense.method], ['Status', expense.status], ['Description', expense.description]];
-        $('#view').innerHTML = clarificationNotice(expense, true) + panel('Expense details', fields.map(([name, value]) =>
-            `<p><strong>${esc(name)}:</strong> ${esc(value ?? '')}</p>`).join('') +
-            (expense.status === 'Draft' ? `<div class="actions"><a class="tile" href="/employee/edit-expense?id=${encodeURIComponent(expense.id)}">Edit draft</a><button class="primary" id="submit-draft">Submit</button></div>` : '')) +
-            panel('Supporting receipts', await receiptList(expenseId)) +
-            panel('Activity history', history.map(record => `<p><strong>${esc(record.action)}</strong> — ${esc(record.description)} · ${esc(record.created_at || '')}</p>`).join('') || empty('No history'));
-        const submitButton = $('#submit-draft');
-        if (submitButton) submitButton.onclick = async () => {
-            submitButton.disabled = true;
-            try { await api(expensePath(expenseId) + '/submit', 'POST', {}); await renderDetails(); }
-            catch (error) { toast(error.message); submitButton.disabled = false; }
-        };
-        icons();
+
+    // ==========================================
+// EMPLOYEE HISTORY ACTION INFORMATION
+// ==========================================
+
+function getHistoryAction(action) {
+
+    const actions = {
+
+        EXPENSE_CREATED: {
+            title: "Reimbursement created",
+            icon: "file-plus"
+        },
+
+        EXPENSE_EDITED: {
+            title: "Reimbursement updated",
+            icon: "file-pen"
+        },
+
+        EXPENSE_SUBMITTED: {
+            title: "Reimbursement submitted",
+            icon: "send"
+        },
+
+        MANAGER_APPROVED: {
+            title: "Manager approved",
+            icon: "circle-check"
+        },
+
+        MANAGER_REJECTED: {
+            title: "Manager rejected",
+            icon: "circle-x"
+        },
+
+        CLARIFICATION_REQUESTED: {
+            title: "Clarification requested",
+            icon: "message-square-text"
+        },
+
+        CLARIFICATION_EDITED: {
+            title: "Corrections saved",
+            icon: "file-pen"
+        },
+
+        EXPENSE_RESUBMITTED: {
+            title: "Reimbursement resubmitted",
+            icon: "refresh-cw"
+        },
+
+        MANAGER_ESCALATED: {
+            title: "Claim escalated for investigation",
+            icon: "shield-alert"
+        },
+
+        RECEIPT_UPLOADED: {
+            title: "Supporting receipt uploaded",
+            icon: "paperclip"
+        }
+
+    };
+
+    if (Object.prototype.hasOwnProperty.call(actions, action)) {
+
+        return actions[action];
+
     }
 
+    return {
+
+        title: String(action || "Activity")
+            .replace(/_/g, " "),
+
+        icon: "history"
+
+    };
+
+}
+// ==========================================
+// FORMAT HISTORY DATE AND TIME
+// ==========================================
+
+function formatHistoryDate(value) {
+
+    if (!value) {
+
+        return "Date unavailable";
+
+    }
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+
+        return String(value);
+
+    }
+
+    return date.toLocaleString("en-IN", {
+
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+
+    });
+
+}
+// ==========================================
+// BUILD EMPLOYEE ACTIVITY TIMELINE
+// ==========================================
+
+function renderExpenseTimeline(history) {
+
+    if (!history || history.length === 0) {
+
+        return `
+            <div class="claim-history-empty">
+
+                <i data-lucide="history"></i>
+
+                <h3>No activity recorded</h3>
+
+                <p>
+                    Reimbursement activity will appear here.
+                </p>
+
+            </div>
+        `;
+
+    }
+
+    // Create a copy without modifying the original data.
+
+    const records = history.slice();
+
+    // Display the newest activity first.
+
+    records.sort(function(first, second) {
+
+        const firstDate =
+            new Date(first.created_at).getTime() || 0;
+
+        const secondDate =
+            new Date(second.created_at).getTime() || 0;
+
+        return secondDate - firstDate;
+
+    });
+
+    let timeline = "";
+
+    for (const record of records) {
+
+        const action = getHistoryAction(record.action);
+
+        let statusChange = "";
+
+        if (
+            record.previous_status &&
+            record.new_status &&
+            record.previous_status !== record.new_status
+        ) {
+
+            statusChange = `
+
+                <div class="claim-history-status">
+
+                    <span>
+                        ${esc(record.previous_status)}
+                    </span>
+
+                    <i data-lucide="arrow-right"></i>
+
+                    <strong>
+                        ${esc(record.new_status)}
+                    </strong>
+
+                </div>
+
+            `;
+
+        }
+
+        let iconClass = "claim-history-icon";
+
+        if (
+            record.action === "MANAGER_REJECTED" ||
+            record.action === "CLARIFICATION_REQUESTED" ||
+            record.action === "MANAGER_ESCALATED"
+        ) {
+
+            iconClass += " history-attention";
+
+        }
+
+        timeline += `
+
+            <article class="claim-history-item">
+
+                <div class="${iconClass}">
+
+                    <i data-lucide="${action.icon}"></i>
+
+                </div>
+
+                <div class="claim-history-content">
+
+                    <div class="claim-history-heading">
+
+                        <h3>${esc(action.title)}</h3>
+
+                        <time>
+                            ${esc(
+                                formatHistoryDate(
+                                    record.created_at
+                                )
+                            )}
+                        </time>
+
+                    </div>
+
+                    <p>
+                        ${esc(record.description || "")}
+                    </p>
+
+                    ${statusChange}
+
+                </div>
+
+            </article>
+
+        `;
+
+    }
+
+    return `
+
+        <div class="claim-history-timeline">
+
+            ${timeline}
+
+        </div>
+
+    `;
+
+}
+// ==========================================
+// BUILD PREVIOUS REIMBURSEMENT VERSIONS
+// ==========================================
+
+function renderExpenseRevisions(revisions) {
+
+    if (!revisions || revisions.length === 0) {
+
+        return `
+
+            <div class="claim-history-empty">
+
+                <i data-lucide="files"></i>
+
+                <h3>No previous versions</h3>
+
+                <p>
+                    Previous claim snapshots will appear
+                    when a manager requests corrections.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+    let revisionCards = "";
+
+    for (const revision of revisions) {
+
+        let amount = "Unavailable";
+
+        if (
+            revision.amount !== null &&
+            revision.amount !== undefined
+        ) {
+
+            amount = money(revision.amount);
+
+        }
+
+        revisionCards += `
+
+            <details class="claim-revision-card">
+
+                <summary class="claim-revision-summary">
+
+                    <div class="claim-revision-icon">
+
+                        <i data-lucide="history"></i>
+
+                    </div>
+
+                    <div class="claim-revision-heading">
+
+                        <strong>
+                            Version ${esc(revision.version)}
+                        </strong>
+
+                        <span>
+                            ${esc(
+                                formatHistoryDate(
+                                    revision.created_at
+                                )
+                            )}
+                        </span>
+
+                    </div>
+
+                    <strong class="claim-revision-amount">
+
+                        ${esc(amount)}
+
+                    </strong>
+
+                    <i data-lucide="chevron-down"></i>
+
+                </summary>
+
+                <div class="claim-revision-body">
+
+                    <div class="claim-revision-grid">
+
+                        ${revisionField(
+                            "file-text",
+                            "Claim title",
+                            revision.title
+                        )}
+
+                        ${revisionField(
+                            "store",
+                            "Merchant",
+                            revision.merchant
+                        )}
+
+                        ${revisionField(
+                            "wallet",
+                            "Claimed amount",
+                            amount
+                        )}
+
+                        ${revisionField(
+                            "calendar-days",
+                            "Expense date",
+                            revision.expense_date
+                        )}
+
+                        ${revisionField(
+                            "tags",
+                            "Category",
+                            revision.category
+                        )}
+
+                        ${revisionField(
+                            "credit-card",
+                            "Payment method",
+                            revision.payment_method
+                        )}
+
+                        ${revisionField(
+                            "paperclip",
+                            "Supporting receipts",
+                            revision.receipt_count
+                        )}
+
+                        ${revisionField(
+                            "send",
+                            "Submitted on",
+                            formatHistoryDate(
+                                revision.submitted_at
+                            )
+                        )}
+
+                    </div>
+
+                    <div class="claim-revision-description">
+
+                        <strong>Business purpose</strong>
+
+                        <p>
+                            ${esc(
+                                revision.description ||
+                                "Not provided"
+                            )}
+                        </p>
+
+                    </div>
+
+                    <div class="claim-revision-reason">
+
+                        <h3>
+                            <i data-lucide="message-square-text"></i>
+                            Manager clarification
+                        </h3>
+
+                        <strong>Reason</strong>
+
+                        <p>
+                            ${esc(
+                                revision.reason ||
+                                "Not recorded"
+                            )}
+                        </p>
+
+                        <strong>Instructions</strong>
+
+                        <p>
+                            ${esc(
+                                revision.remarks ||
+                                "Not recorded"
+                            )}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </details>
+
+        `;
+
+    }
+
+    return revisionCards;
+
+}
+
+
+// Create an individual revision information field.
+
+function revisionField(iconName, label, value) {
+
+    let displayValue = value;
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+
+        displayValue = "Not available";
+
+    }
+
+    return `
+
+        <div class="claim-revision-field">
+
+            <i data-lucide="${iconName}"></i>
+
+            <div>
+
+                <span>${esc(label)}</span>
+
+                <strong>
+                    ${esc(String(displayValue))}
+                </strong>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+    // Display only the requested, authorized expense and its activity history.
+   // ==========================================
+// DISPLAY EMPLOYEE REIMBURSEMENT DETAILS
+// ==========================================
+
+async function renderDetails() {
+
+    // 1. Verify that a claim has been selected.
+
+    if (!expenseId) {
+
+        throw new Error(
+            "Choose an expense from My expenses."
+        );
+
+    }
+
+    // 2. Retrieve the current reimbursement.
+
+    const expenseResponse = await api(
+        expensePath(expenseId)
+    );
+
+    const expense = expenseResponse.expense;
+
+    // 3. Retrieve the recorded activity history.
+
+    const historyResponse = await api(
+        expensePath(expenseId) + "/history"
+    );
+
+    const history = historyResponse.history;
+
+    // 4. Retrieve previous reimbursement snapshots.
+
+    let revisions = [];
+
+    let revisionError = "";
+
+    let resubmissionCount =
+        expense.resubmission_count || 0;
+
+    try {
+
+        const revisionResponse = await api(
+            expensePath(expenseId) + "/revisions"
+        );
+
+        revisions = revisionResponse.revisions;
+
+        resubmissionCount =
+            revisionResponse.resubmission_count;
+
+    } catch (error) {
+
+        revisionError = error.message;
+
+    }
+
+    // 5. Prepare reimbursement information.
+
+    const fields = [
+
+        ["Reference", expense.id],
+
+        ["Title", expense.title],
+
+        ["Merchant", expense.merchant],
+
+        ["Amount", money(expense.amount)],
+
+        ["Date", expense.date],
+
+        ["Category", expense.category],
+
+        ["Payment method", expense.method],
+
+        ["Status", expense.status],
+
+        ["Description", expense.description]
+
+    ];
+
+    let expenseInformation = "";
+
+    for (const field of fields) {
+
+        expenseInformation += `
+
+            <p>
+
+                <strong>${esc(field[0])}:</strong>
+
+                ${esc(field[1] ?? "")}
+
+            </p>
+
+        `;
+
+    }
+
+    // 6. Display draft controls when permitted.
+
+    let draftActions = "";
+
+    if (expense.status === "Draft") {
+
+        draftActions = `
+
+            <div class="actions">
+
+                <a class="tile"
+                   href="/employee/edit-expense?id=${encodeURIComponent(expense.id)}">
+
+                    <i data-lucide="file-pen"></i>
+
+                    Edit draft
+
+                </a>
+
+                <button class="primary"
+                        id="submit-draft">
+
+                    <i data-lucide="send"></i>
+
+                    Submit
+
+                </button>
+
+            </div>
+
+        `;
+
+    }
+
+    // 7. Prepare history summary information.
+
+    let previousAmount = "No previous version";
+
+    let versionCount = String(revisions.length);
+
+    if (revisions.length > 0) {
+
+        const latestRevision =
+            revisions[revisions.length - 1];
+
+        if (
+            latestRevision.amount !== null &&
+            latestRevision.amount !== undefined
+        ) {
+
+            previousAmount = money(
+                latestRevision.amount
+            );
+
+        } else {
+
+            previousAmount = "Unavailable";
+
+        }
+
+    }
+
+    if (revisionError) {
+
+        previousAmount = "Unavailable";
+
+        versionCount = "Unavailable";
+
+    }
+
+    const historySummary = `
+
+        <section class="claim-history-summary">
+
+            <div class="claim-history-metric">
+
+                <i data-lucide="wallet"></i>
+
+                <span>Current claimed amount</span>
+
+                <strong>
+                    ${esc(money(expense.amount))}
+                </strong>
+
+            </div>
+
+            <div class="claim-history-metric">
+
+                <i data-lucide="history"></i>
+
+                <span>Previous claimed amount</span>
+
+                <strong>${esc(previousAmount)}</strong>
+
+            </div>
+
+            <div class="claim-history-metric">
+
+                <i data-lucide="refresh-cw"></i>
+
+                <span>Resubmissions</span>
+
+                <strong>
+                    ${esc(String(resubmissionCount))}
+                </strong>
+
+            </div>
+
+            <div class="claim-history-metric">
+
+                <i data-lucide="files"></i>
+
+                <span>Saved previous versions</span>
+
+                <strong>
+                    ${esc(versionCount)}
+                </strong>
+
+            </div>
+
+        </section>
+
+    `;
+
+    // 8. Prepare the revision section.
+
+    let revisionContent = "";
+
+    if (revisionError) {
+
+        revisionContent = `
+
+            <div class="claim-history-empty">
+
+                <i data-lucide="circle-alert"></i>
+
+                <h3>Unable to load previous versions</h3>
+
+                <p>${esc(revisionError)}</p>
+
+            </div>
+
+        `;
+
+    } else {
+
+        revisionContent = renderExpenseRevisions(
+            revisions
+        );
+
+    }
+
+    // 9. Retrieve original supporting receipts.
+
+    const supportingReceipts = await receiptList(
+        expenseId
+    );
+
+    // 10. Display the complete claim workspace.
+
+    $("#view").innerHTML =
+
+        clarificationNotice(expense, true) +
+
+        historySummary +
+
+        panel(
+            "Expense details",
+            expenseInformation + draftActions
+        ) +
+
+        panel(
+            "Supporting receipts",
+            supportingReceipts
+        ) +
+
+        panel(
+            "Reimbursement activity timeline",
+            renderExpenseTimeline(history)
+        ) +
+
+        panel(
+            "Previous claim versions",
+            revisionContent
+        );
+
+    // 11. Connect the existing draft submission button.
+
+    const submitButton = $("#submit-draft");
+
+    if (submitButton) {
+
+        submitButton.onclick = async function() {
+
+            submitButton.disabled = true;
+
+            try {
+
+                await api(
+                    expensePath(expenseId) + "/submit",
+                    "POST",
+                    {}
+                );
+
+                await renderDetails();
+
+            } catch (error) {
+
+                toast(error.message);
+
+                submitButton.disabled = false;
+
+            }
+
+        };
+
+    }
+
+    // 12. Display Lucide icons.
+
+    icons();
+
+}
     async function renderOverview(expenses) {
         const submitted = expenses.filter(expense => expense.status !== 'Draft');
         const paid = submitted.filter(expense => expense.status === 'Reimbursed');

@@ -51,3 +51,24 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+preprocessing_test/
+pdf_processing_test/
+advanced_ocr_test/
+gemini_receipt_test/
+structured_extraction_test/
+# Hybrid receipt intelligence test output
+
+receipt_intelligence_test/
+# Receipt validation test output
+
+receipt_validation_test/
+# Claim comparison test output
+
+claim_comparison_test/
+# Private receipt intelligence
+
+uploads/intelligence/
+
+# Temporary intelligence files
+
+uploads/intelligence/*.tmp

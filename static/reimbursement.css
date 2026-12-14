@@ -1,0 +1,1091 @@
+
+/* ==========================================
+   EXPENDUR - REIMBURSEMENT WORKSPACE
+   ========================================== */
+
+.reimbursement-workspace {
+
+    --rb-primary: #3826c7;
+    --rb-primary-dark: #291a9d;
+    --rb-primary-soft: #eeebff;
+    --rb-peach: #ffd8c2;
+    --rb-text: #24223a;
+    --rb-muted: #77758b;
+    --rb-border: #e6e3ef;
+    --rb-surface: #ffffff;
+    --rb-success: #16834e;
+    --rb-danger: #b42318;
+
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+    color: var(--rb-text);
+
+}
+
+.reimbursement-workspace * {
+    box-sizing: border-box;
+}
+
+.reimbursement-workspace h2,
+.reimbursement-workspace h3,
+.reimbursement-workspace h4,
+.reimbursement-workspace p {
+    margin: 0;
+}
+
+.reimbursement-workspace svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   1. HEADER AND BUTTONS
+   ========================================== */
+
+.rb-header {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+
+}
+
+.rb-header h2 {
+    font-size: 29px;
+    margin: 7px 0;
+    letter-spacing: -0.8px;
+}
+
+.rb-header p {
+    color: var(--rb-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.rb-eyebrow {
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--rb-primary);
+
+}
+
+.reimbursement-workspace .rb-primary,
+.reimbursement-workspace .rb-secondary {
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    padding: 12px 17px;
+
+    border-radius: 9px;
+    border: 1px solid transparent;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    text-decoration: none;
+
+    transition: background 0.2s;
+
+}
+
+.reimbursement-workspace .rb-primary {
+
+    background: var(--rb-primary);
+    color: white;
+
+}
+
+.reimbursement-workspace .rb-primary:hover {
+    background: var(--rb-primary-dark);
+}
+
+.reimbursement-workspace .rb-secondary {
+
+    background: white;
+    border-color: var(--rb-border);
+    color: var(--rb-primary);
+
+}
+
+.reimbursement-workspace button:disabled {
+
+    opacity: 0.55;
+    cursor: not-allowed;
+
+}
+
+.rb-full-width {
+    width: 100%;
+}
+
+
+/* ==========================================
+   2. METRIC CARDS
+   ========================================== */
+
+.rb-metrics {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+
+}
+
+.rb-metric {
+
+    background: var(--rb-surface);
+    border: 1px solid var(--rb-border);
+    border-radius: 14px;
+    padding: 19px;
+    min-width: 0;
+
+}
+
+.rb-metric-top {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: var(--rb-muted);
+    font-size: 12px;
+    font-weight: 600;
+
+}
+
+.rb-metric-icon {
+
+    width: 37px;
+    height: 37px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: var(--rb-primary-soft);
+    color: var(--rb-primary);
+
+}
+
+.rb-metric:nth-child(2) .rb-metric-icon,
+.rb-metric:nth-child(4) .rb-metric-icon {
+
+    background: var(--rb-peach);
+    color: #874c2b;
+
+}
+
+.rb-metric-value {
+
+    display: grid;
+    gap: 5px;
+
+    margin: 15px 0 10px;
+
+    font-size: clamp(19px, 2vw, 27px);
+    color: var(--rb-primary-dark);
+
+    overflow-wrap: anywhere;
+
+}
+
+.rb-metric small {
+
+    color: var(--rb-muted);
+    font-size: 11px;
+
+}
+
+
+/* ==========================================
+   3. PANELS
+   ========================================== */
+
+.rb-panel {
+
+    background: var(--rb-surface);
+    border: 1px solid var(--rb-border);
+    border-radius: 14px;
+    padding: 22px;
+    min-width: 0;
+
+}
+
+.rb-panel h3 {
+
+    font-size: 17px;
+    font-weight: 750;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 16px;
+
+}
+
+.rb-section-heading {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 24px;
+
+}
+
+.rb-section-heading h3 {
+    margin-bottom: 5px;
+}
+
+.rb-section-heading p {
+    color: var(--rb-muted);
+    font-size: 12px;
+}
+
+.rb-section-heading > svg {
+    color: var(--rb-primary);
+}
+
+
+/* ==========================================
+   4. PAYMENT AGING
+   ========================================== */
+
+.rb-aging {
+
+    display: grid;
+    gap: 16px;
+
+}
+
+.rb-aging-row {
+
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 15px;
+
+    font-size: 12px;
+
+}
+
+.rb-aging-row strong {
+    text-align: right;
+}
+
+.rb-aging-track {
+
+    height: 10px;
+    background: #f0eef6;
+    border-radius: 20px;
+    overflow: hidden;
+
+}
+
+.rb-aging-fill {
+
+    height: 100%;
+    border-radius: 20px;
+
+}
+
+.rb-aging-fill.normal {
+    background: #4935d3;
+}
+
+.rb-aging-fill.moderate {
+    background: #9181e8;
+}
+
+.rb-aging-fill.warning {
+    background: #edb08d;
+}
+
+.rb-aging-fill.critical {
+    background: #c56846;
+}
+
+.rb-aging-fill.unknown {
+    background: #aaa8b7;
+}
+
+
+/* ==========================================
+   5. TABS AND FILTERS
+   ========================================== */
+
+.rb-tabs {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    border-bottom: 1px solid var(--rb-border);
+    margin-bottom: 20px;
+
+}
+
+.reimbursement-workspace .rb-tabs button {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 13px 12px;
+
+    background: transparent;
+    color: var(--rb-muted);
+
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 13px;
+
+}
+
+.reimbursement-workspace .rb-tabs button.active {
+
+    color: var(--rb-primary);
+    border-bottom-color: var(--rb-primary);
+
+}
+
+.rb-tabs button span {
+
+    padding: 3px 8px;
+
+    background: var(--rb-primary-soft);
+    color: var(--rb-primary);
+
+    border-radius: 20px;
+    font-size: 11px;
+
+}
+
+.rb-filters {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(180px, 2fr)
+        repeat(2, minmax(120px, 1fr));
+
+    gap: 12px;
+    align-items: end;
+
+    margin-bottom: 20px;
+
+}
+
+.reimbursement-workspace label {
+
+    display: grid;
+    gap: 7px;
+
+    font-size: 12px;
+    font-weight: 650;
+
+}
+
+.reimbursement-workspace input:not([type="checkbox"]),
+.reimbursement-workspace select,
+.reimbursement-workspace textarea {
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 11px 12px;
+
+    border: 1px solid var(--rb-border);
+    border-radius: 8px;
+
+    background: white;
+    color: var(--rb-text);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+}
+
+.reimbursement-workspace input:focus,
+.reimbursement-workspace select:focus,
+.reimbursement-workspace textarea:focus {
+
+    border-color: var(--rb-primary);
+
+    box-shadow: 0 0 0 3px #3826c714;
+
+}
+
+.reimbursement-workspace textarea {
+    resize: vertical;
+}
+
+.reimbursement-workspace input[readonly] {
+
+    background: #f5f3fc;
+    color: var(--rb-primary);
+    font-weight: 750;
+
+}
+
+#rb-table-count {
+
+    color: var(--rb-muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+
+}
+
+
+/* ==========================================
+   6. TABLE
+   ========================================== */
+
+.rb-table-scroll {
+
+    width: 100%;
+    overflow-x: auto;
+
+}
+
+.rb-table {
+
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 12px;
+
+}
+
+.rb-table th {
+
+    text-align: left;
+
+    background: #f7f6fc;
+    color: var(--rb-muted);
+
+    font-size: 11px;
+    font-weight: 750;
+
+    padding: 13px 12px;
+
+    white-space: nowrap;
+
+}
+
+.rb-table td {
+
+    padding: 17px 12px;
+
+    border-bottom: 1px solid var(--rb-border);
+
+    vertical-align: middle;
+
+}
+
+.rb-table tbody tr:hover {
+    background: #faf9ff;
+}
+
+.rb-table td strong {
+
+    display: block;
+    font-weight: 700;
+    margin-bottom: 5px;
+
+}
+
+.rb-table td small {
+
+    display: block;
+    color: var(--rb-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+}
+
+.rb-amount {
+
+    font-weight: 750;
+    white-space: nowrap;
+
+}
+
+.rb-status {
+
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 10px;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 750;
+
+    white-space: nowrap;
+
+}
+
+.rb-status.pending {
+
+    background: #fff0e6;
+    color: #9a4e24;
+
+}
+
+.rb-status.paid {
+
+    background: #e8f7ee;
+    color: #167344;
+
+}
+
+.rb-age {
+
+    font-weight: 650;
+    white-space: nowrap;
+
+}
+
+.rb-age.warning {
+    color: #a15b24;
+}
+
+.rb-age.critical {
+    color: var(--rb-danger);
+}
+
+.rb-view-link {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    color: var(--rb-primary);
+
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+
+}
+
+.rb-view-link:hover {
+    text-decoration: underline;
+}
+
+.rb-view-link svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================
+   7. PAYMENT DETAILS
+   ========================================== */
+
+.rb-payment-hero {
+
+    background: linear-gradient(
+        120deg,
+        #2e1bab,
+        #4933d2
+    );
+
+    border-radius: 16px;
+    padding: 28px;
+    color: white;
+
+}
+
+.rb-payment-hero > span {
+
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #e1d9ff;
+    font-weight: 700;
+
+}
+
+.rb-payment-hero h2 {
+
+    color: white;
+    font-size: clamp(30px, 5vw, 43px);
+    margin: 14px 0;
+
+}
+
+.rb-payment-hero p {
+
+    color: #e4dfff;
+    font-size: 13px;
+
+}
+
+.rb-detail-layout {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+
+}
+
+.rb-detail-column {
+
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+
+}
+
+.rb-detail-grid {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+}
+
+.rb-detail-item {
+
+    display: grid;
+    gap: 7px;
+
+    min-width: 0;
+
+}
+
+.rb-detail-item > span {
+
+    color: var(--rb-muted);
+    font-size: 11px;
+
+}
+
+.rb-detail-item > strong {
+
+    font-size: 13px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+
+}
+
+.rb-approval-card {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    padding: 17px 0;
+
+    border-bottom: 1px solid var(--rb-border);
+
+}
+
+.rb-approval-card:last-child {
+    border-bottom: none;
+}
+
+.rb-approval-icon {
+
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #e8f7ee;
+    color: var(--rb-success);
+
+    flex-shrink: 0;
+
+}
+
+.rb-approval-card h4 {
+
+    font-size: 12px;
+    margin-bottom: 8px;
+
+}
+
+.rb-approval-card strong {
+    font-size: 13px;
+}
+
+.rb-approval-card p {
+
+    color: var(--rb-muted);
+    font-size: 12px;
+    margin-top: 6px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+.rb-receipt-section {
+
+    border-top: 1px solid var(--rb-border);
+    margin-top: 24px;
+    padding-top: 20px;
+
+}
+
+.rb-receipt-section h4 {
+
+    font-size: 13px;
+    margin-bottom: 13px;
+
+}
+
+.rb-receipt-link {
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    border: 1px solid var(--rb-border);
+    border-radius: 8px;
+
+    padding: 12px;
+    margin-top: 8px;
+
+    color: var(--rb-primary);
+
+    font-size: 12px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   8. PAYMENT FORM
+   ========================================== */
+
+#rb-payment-form {
+
+    display: grid;
+    gap: 18px;
+
+}
+
+#rb-payment-form small {
+
+    color: var(--rb-muted);
+    font-size: 10px;
+    font-weight: 400;
+
+}
+
+.rb-payment-warning {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 14px;
+    margin-bottom: 20px;
+
+    background: #fff2e8;
+    color: #8a4b25;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+}
+
+.reimbursement-workspace .rb-confirmation {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    background: #f7f5ff;
+    border: 1px solid var(--rb-border);
+
+    border-radius: 9px;
+    padding: 14px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+}
+
+.rb-confirmation input {
+
+    width: 17px;
+    height: 17px;
+
+    accent-color: var(--rb-primary);
+    flex-shrink: 0;
+
+}
+
+.rb-form-error {
+
+    color: var(--rb-danger);
+    font-size: 12px;
+    line-height: 1.6;
+
+}
+
+.rb-form-success {
+
+    color: var(--rb-success);
+    font-size: 12px;
+
+}
+
+#rb-payment-message:empty {
+    display: none;
+}
+
+
+/* ==========================================
+   9. COMPLETED PAYMENT RECORD
+   ========================================== */
+
+.rb-success-banner {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: #e8f7ee;
+    color: #167344;
+
+    border-radius: 10px;
+    padding: 17px;
+    margin-bottom: 20px;
+
+}
+
+.rb-success-banner > svg {
+
+    width: 29px;
+    height: 29px;
+
+}
+
+.rb-success-banner h3 {
+
+    font-size: 15px;
+    margin-bottom: 5px;
+
+}
+
+.rb-success-banner p {
+    font-size: 11px;
+}
+
+.rb-payment-record {
+
+    display: grid;
+    gap: 18px;
+
+}
+
+.rb-payment-record .rb-detail-item {
+
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--rb-border);
+
+}
+
+.rb-note {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+
+    background: var(--rb-primary-soft);
+    color: var(--rb-primary-dark);
+
+    border-radius: 9px;
+    padding: 14px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+}
+
+.rb-panel > .rb-note {
+    margin: 20px 0;
+}
+
+
+/* ==========================================
+   10. LOADING AND EMPTY STATES
+   ========================================== */
+
+.rb-loading,
+.rb-empty,
+.rb-error-state {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 13px;
+
+    min-height: 200px;
+    padding: 25px;
+
+    text-align: center;
+
+}
+
+.rb-empty > svg,
+.rb-error-state > svg {
+
+    width: 37px;
+    height: 37px;
+    color: var(--rb-primary);
+
+}
+
+.rb-loading p,
+.rb-empty p,
+.rb-error-state p {
+
+    font-size: 13px;
+    color: var(--rb-muted);
+    line-height: 1.6;
+
+}
+
+.rb-empty h3,
+.rb-error-state h3 {
+    margin-bottom: 0;
+}
+
+.rb-spinner {
+
+    width: 30px;
+    height: 30px;
+
+    border: 3px solid var(--rb-primary-soft);
+    border-top-color: var(--rb-primary);
+
+    border-radius: 50%;
+
+    animation: rb-spin 0.8s linear infinite;
+
+}
+
+@keyframes rb-spin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* ==========================================
+   11. RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 1200px) {
+
+    .rb-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rb-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .rb-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .rb-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .rb-metric {
+        padding: 13px;
+    }
+
+    .rb-metric-icon {
+        width: 29px;
+        height: 29px;
+    }
+
+    .rb-metric-top {
+        font-size: 10px;
+    }
+
+    .rb-metric-value {
+        font-size: 18px;
+    }
+
+    .rb-panel {
+        padding: 15px;
+    }
+
+    .rb-filters,
+    .rb-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rb-header h2 {
+        font-size: 24px;
+    }
+
+    .rb-aging-row {
+        grid-template-columns: 85px minmax(0, 1fr) 20px;
+        gap: 8px;
+    }
+
+    .reimbursement-workspace .rb-tabs button {
+        font-size: 11px;
+        padding: 10px 5px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rb-spinner {
+        animation: none;
+    }
+
+}

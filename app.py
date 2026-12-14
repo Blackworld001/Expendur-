@@ -16,6 +16,8 @@ from expense_service import expense_bp
 from receipt_service import receipt_bp
 from manager_service import manager_bp
 from notification_service import notification_bp
+from intelligence_service import intelligence_bp
+from finance_service import finance_bp
 from security import require_roles
 from config import Config
 
@@ -213,15 +215,19 @@ app.register_blueprint(expense_bp)
 app.register_blueprint(receipt_bp)
 app.register_blueprint(manager_bp)
 app.register_blueprint(notification_bp)
+app.register_blueprint(intelligence_bp)
+app.register_blueprint(finance_bp)
 # ==========================================
-# PREVENT CACHING OF PROTECTED PAGES
+# PREVENT CACHING OF PROTECTED INFORMATION
 # ==========================================
 
 @app.after_request
 def prevent_sensitive_caching(response):
 
-    if request.endpoint == "portal" or \
-       request.path.startswith(("/api/auth/", "/api/admin/")):
+    if (
+        request.endpoint == "portal"
+        or request.path.startswith("/api/")
+    ):
 
         response.headers["Cache-Control"] = (
             "no-store, no-cache, must-revalidate, max-age=0"
@@ -232,7 +238,6 @@ def prevent_sensitive_caching(response):
         response.headers["Expires"] = "0"
 
     return response
-
 # ==========================================
 # TEMPLATE HELPER FUNCTIONS
 # ==========================================
@@ -596,5 +601,6 @@ if __name__ == "__main__":
     app.run(
         host=app.config["HOST"],
         port=app.config["PORT"],
-        debug=app.config["DEBUG"]
+        debug=app.config["DEBUG"],
+        use_reloader=False
     )

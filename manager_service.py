@@ -9,12 +9,18 @@ from expense_service import serialize_expense, ExpenseStatus
 from flask import send_file, request
 from receipt_service import get_receipt_directory
 from firebase_admin import firestore
-from expense_service import add_expense_history
 from notification_service import create_notification
 # 1. Create the manager API group.
 manager_bp = Blueprint('manager', __name__, url_prefix='/api/manager')
 expenses = db.collection('expenses')
 receipts = db.collection('receipts')
+manager_decisions = db.collection(
+    "manager_decisions"
+)
+
+manager_activity_history = db.collection(
+    "expense_history"
+)
 
 # 2. Check whether the manager is allowed to view a claim.
 def can_view_claim(claim, manager_id):
@@ -324,7 +330,6 @@ def save_manager_decision(
     reason,
     remarks
 ):
-
     # Retrieve the current reimbursement
 
     document = expense_reference.get(
@@ -530,20 +535,32 @@ def save_manager_decision(
         changes
     )
 
-    # Preserve decision history
-
-    
-    # Preserve decision history
-
-    add_expense_history(
+    # Preserve the permanent decision snapshot.
+    decision_record_id = create_manager_decision_record(
         transaction,
         expense_reference.id,
+        expense,
         manager_id,
-        action,
-        ExpenseStatus.PENDING_MANAGER,
-        new_status,
-        description
+        manager_name,
+        decision,
+        reason,
+        remarks,
+        new_status
     )
+
+    # Preserve the existing employee activity record and link it
+    # to the decision snapshot in the same transaction.
+    history_reference = manager_activity_history.document()
+    transaction.create(history_reference, {
+        "expense_id": expense_reference.id,
+        "performed_by": manager_id,
+        "action": action,
+        "previous_status": ExpenseStatus.PENDING_MANAGER,
+        "new_status": new_status,
+        "description": description,
+        "created_at": firestore.SERVER_TIMESTAMP,
+        "manager_decision_id": decision_record_id
+    })
 
     # ==========================================
     # Generate employee notification
@@ -824,4 +841,246 @@ def manager_decision(expense_id):
             "success": False,
             "message": "Unable to save manager decision."
 
+        }), 503
+# ==================================================
+# PERMANENT MANAGER DECISION RECORD
+# ==================================================
+
+def create_manager_decision_record(
+    transaction,
+    expense_id,
+    expense,
+    manager_id,
+    manager_name,
+    decision,
+    reason,
+    remarks,
+    new_status
+):
+
+    # 1. Generate a unique decision document.
+
+    decision_reference = (
+        manager_decisions.document()
+    )
+
+    # 2. Prepare a snapshot of the claim
+    # at the time of the manager's decision.
+
+    decision_data = {
+
+        "decision_id": decision_reference.id,
+
+        "expense_id": expense_id,
+
+        "employee_uid": expense.get(
+            "employee_uid"
+        ),
+
+        "employee_name": expense.get(
+            "employee_name", ""
+        ),
+
+        "manager_id": manager_id,
+
+        "manager_name": manager_name,
+
+        "title": expense.get("title", ""),
+
+        "merchant": expense.get("merchant", ""),
+
+        "category": expense.get(
+            "category_name", ""
+        ),
+
+        "amount_minor": expense.get(
+            "amount_minor"
+        ),
+
+        "currency": expense.get(
+            "currency", "INR"
+        ),
+
+        "expense_date": expense.get(
+            "expense_date", ""
+        ),
+
+        "decision": decision,
+
+        "reason": reason,
+
+        "remarks": remarks,
+
+        "previous_status": (
+            ExpenseStatus.PENDING_MANAGER
+        ),
+
+        "new_status": new_status,
+
+        "resubmission_count": expense.get(
+            "resubmission_count", 0
+        ),
+
+        "receipt_ids": expense.get(
+            "receipt_ids", []
+        ),
+
+        "submitted_at": expense.get(
+            "submitted_at"
+        ),
+
+        "decided_at": firestore.SERVER_TIMESTAMP
+
+    }
+
+    # 3. Save the decision within the existing
+    # Firestore transaction.
+
+    transaction.create(
+        decision_reference,
+        decision_data
+    )
+
+    return decision_reference.id
+
+# ==================================================
+# 12. MANAGER DECISION HISTORY API
+# ==================================================
+
+@manager_bp.route("/decision-history", methods=["GET"])
+@require_roles("manager")
+def get_manager_decision_history():
+    try:
+        # 1. Identify the logged-in manager.
+        manager_id = session["uid"]
+        history_list = []
+        saved_decision_ids = set()
+
+        # 2. Retrieve permanent snapshots for this manager only.
+        decision_documents = manager_decisions.where(
+            filter=FieldFilter("manager_id", "==", manager_id)
+        ).stream(timeout=10)
+
+        for document in decision_documents:
+            decision = document.to_dict()
+            if decision.get("manager_id") != manager_id:
+                continue
+
+            saved_decision_ids.add(document.id)
+            decided_at = decision.get("decided_at")
+            if decided_at:
+                decided_at = decided_at.isoformat()
+
+            amount = None
+            amount_minor = decision.get("amount_minor")
+            if amount_minor is not None:
+                amount = amount_minor / 100
+
+            history_list.append({
+                "id": document.id,
+                "expense_id": decision.get("expense_id"),
+                "employee_name": decision.get("employee_name"),
+                "title": decision.get("title"),
+                "merchant": decision.get("merchant"),
+                "category": decision.get("category"),
+                "amount": amount,
+                "currency": decision.get("currency", "INR"),
+                "decision": decision.get("decision"),
+                "reason": decision.get("reason", ""),
+                "remarks": decision.get("remarks", ""),
+                "previous_status": decision.get("previous_status"),
+                "new_status": decision.get("new_status"),
+                "resubmission_count": decision.get("resubmission_count", 0),
+                "decided_at": decided_at,
+                "legacy": False
+            })
+
+        # 3. Recognize decisions saved before snapshots existed.
+        decision_actions = {
+            "MANAGER_APPROVED": "approve",
+            "MANAGER_REJECTED": "reject",
+            "CLARIFICATION_REQUESTED": "clarify",
+            "MANAGER_ESCALATED": "escalate"
+        }
+
+        old_documents = manager_activity_history.where(
+            filter=FieldFilter("performed_by", "==", manager_id)
+        ).stream(timeout=10)
+
+        for document in old_documents:
+            record = document.to_dict()
+            if record.get("performed_by") != manager_id:
+                continue
+            action = record.get("action")
+            if action not in decision_actions:
+                continue
+            if record.get("manager_decision_id") in saved_decision_ids:
+                continue
+
+            created_at = record.get("created_at")
+            if created_at:
+                created_at = created_at.isoformat()
+
+            # Do not invent historical amounts or other missing fields.
+            history_list.append({
+                "id": document.id,
+                "expense_id": record.get("expense_id"),
+                "employee_name": None,
+                "title": None,
+                "merchant": None,
+                "category": None,
+                "amount": None,
+                "currency": None,
+                "decision": decision_actions[action],
+                "reason": None,
+                "remarks": None,
+                "description": record.get("description", ""),
+                "previous_status": record.get("previous_status"),
+                "new_status": record.get("new_status"),
+                "resubmission_count": None,
+                "decided_at": created_at,
+                "legacy": True
+            })
+
+        # 4. Sort decisions from newest to oldest.
+        def decision_date(record):
+            return record.get("decided_at") or ""
+
+        history_list.sort(key=decision_date, reverse=True)
+
+        # 5. Count decisions, not unique reimbursement claims.
+        statistics = {
+            "approved": 0,
+            "rejected": 0,
+            "clarification": 0,
+            "escalated": 0
+        }
+        for record in history_list:
+            decision = record.get("decision")
+            if decision == "approve":
+                statistics["approved"] += 1
+            elif decision == "reject":
+                statistics["rejected"] += 1
+            elif decision == "clarify":
+                statistics["clarification"] += 1
+            elif decision == "escalate":
+                statistics["escalated"] += 1
+
+        # 6. Return the private history response.
+        response = jsonify({
+            "success": True,
+            "history": history_list,
+            "count": len(history_list),
+            "statistics": statistics
+        })
+        response.headers["Cache-Control"] = "no-store"
+        return response, 200
+
+    except Exception:
+        current_app.logger.exception(
+            "Manager decision history retrieval failed."
+        )
+        return jsonify({
+            "success": False,
+            "message": "Unable to retrieve manager decision history."
         }), 503

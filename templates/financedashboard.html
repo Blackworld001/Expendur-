@@ -18,11 +18,268 @@
 </section>
 
 {% elif page == 'approval-details' %}
-<!-- Approval Details -->
-<section class='page-approval-details' aria-label='Approval details'>
-  <div id='view'></div>
+
+<div class="finance-review-toolbar">
+
+    <a href="/finance/finance-approvals"
+       class="finance-view-link">
+
+        <i data-lucide="arrow-left"></i>
+        Back to review claims
+
+    </a>
+
+    <span class="finance-live-indicator">
+        Live claim review
+    </span>
+
+</div>
+
+<div id="finance-claim-summary" class="panel">
+    <p>Loading claim information...</p>
+</div>
+
+<div id="finance-manager-decision" class="panel">
+    <p>Loading manager approval...</p>
+</div>
+
+<div class="panel">
+
+    <h3>Receipt selection</h3>
+
+    <select id="finance-receipt-select" disabled>
+        <option>Loading receipts...</option>
+    </select>
+
+</div>
+
+<div class="review-workspace">
+
+    <section class="panel">
+
+        <h3>
+            <i data-lucide="receipt"></i>
+            Original receipt
+        </h3>
+
+        <div id="finance-original-receipt">
+            <p>Loading receipt...</p>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>
+            <i data-lucide="scan-text"></i>
+            Extracted receipt details
+        </h3>
+
+        <div id="finance-extracted-details">
+            <p>Loading saved intelligence...</p>
+        </div>
+
+    </section>
+
+</div>
+
+<section class="panel finance-review-section">
+
+    <h3>Receipt line items</h3>
+
+    <div id="finance-receipt-items"></div>
+
 </section>
 
+<section class="panel finance-review-section">
+
+    <h3>Claim versus receipt comparison</h3>
+
+    <div id="finance-claim-comparison"></div>
+
+</section>
+
+<section class="panel finance-review-section">
+
+    <div class="finance-review-toolbar">
+
+        <h3>
+            <i data-lucide="fingerprint"></i>
+            Duplicate receipt verification
+        </h3>
+
+        <button type="button"
+                id="finance-duplicate-check"
+                disabled>
+
+            <i data-lucide="refresh-cw"></i>
+            Check duplicates
+
+        </button>
+
+    </div>
+
+    <div id="finance-duplicate-results">
+        <p>Select a receipt to check duplicates.</p>
+    </div>
+
+</section>
+
+<section class="panel finance-review-section">
+
+    <details>
+
+        <summary>Original OCR text</summary>
+
+        <pre id="finance-ocr-text"></pre>
+
+    </details>
+
+</section>
+<!-- ======================================
+     LIVE FINANCE DECISION PANEL
+     ====================================== -->
+<!-- ======================================
+     LIVE FINANCE DECISION PANEL
+     ====================================== -->
+
+<section class="panel finance-review-section">
+
+    <h3>
+        <i data-lucide="stamp"></i>
+        Finance decision
+    </h3>
+
+    <div id="finance-decision-summary">
+        Loading decision information...
+    </div>
+
+    <div class="finance-decision-actions">
+
+        <button type="button"
+                id="finance-approve"
+                class="finance-approve-button"
+                disabled>
+
+            <i data-lucide="stamp"></i>
+            Approve
+
+        </button>
+
+        <button type="button"
+                id="finance-reject"
+                class="finance-reject-button"
+                disabled>
+
+            <i data-lucide="file-x"></i>
+            Reject
+
+        </button>
+
+        <button type="button"
+                id="finance-hold"
+                class="finance-hold-button"
+                disabled>
+
+            <i data-lucide="pause-circle"></i>
+            Hold
+
+        </button>
+
+    </div>
+
+    <p id="finance-decision-message"></p>
+
+</section>
+
+
+<!-- ======================================
+     FINANCE DECISION CONFIRMATION FORM
+     ====================================== -->
+
+<dialog id="finance-decision-dialog"
+        class="finance-decision-dialog">
+
+    <form id="finance-decision-form">
+
+        <div class="finance-dialog-heading">
+
+            <div id="finance-dialog-icon"></div>
+
+            <h2 id="finance-dialog-title">
+                Confirm decision
+            </h2>
+
+            <p id="finance-dialog-description"></p>
+
+        </div>
+
+        <div id="finance-dialog-claim"
+             class="finance-dialog-claim">
+        </div>
+
+        <div id="finance-reason-group"
+             class="finance-form-group">
+
+            <label for="finance-decision-reason">
+                Decision reason
+            </label>
+
+            <select id="finance-decision-reason">
+
+                <option value="">
+                    Select reason
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="finance-form-group">
+
+            <label id="finance-remarks-label"
+                   for="finance-decision-remarks">
+
+                Remarks
+
+            </label>
+
+            <textarea
+                id="finance-decision-remarks"
+                rows="4"
+                maxlength="1000"
+                placeholder="Enter your explanation"></textarea>
+
+        </div>
+
+        <p id="finance-dialog-error"
+           role="alert">
+        </p>
+
+        <div class="finance-dialog-footer">
+
+            <button type="button"
+                    id="finance-dialog-cancel">
+
+                Cancel
+
+            </button>
+
+            <button type="submit"
+                    id="finance-dialog-confirm">
+
+                Confirm decision
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+    <!-- ======================================
+     FINANCE DECISION CONFIRMATION FORM
+     ====================================== -->
 {% elif page == 'approval-history' %}
 <!-- Approval History -->
 <section class="panel ledger-page"><h2>Approval history</h2><div id="records"></div></section>
@@ -32,11 +289,72 @@
 <section class='page-compliance-overview' aria-label='Compliance overview'>
   <div id='view'></div>
 </section>
-
 {% elif page == 'finance-approvals' %}
-<!-- Finance Approvals -->
-<section class="panel ledger-page"><h2>Finance approvals</h2><div id="records"></div></section>
 
+<!-- ======================================
+     LIVE FINANCE APPROVAL QUEUE
+     ====================================== -->
+
+<div class="finance-overview-toolbar">
+
+    <div class="finance-live-indicator">
+
+        <i data-lucide="clipboard-check"></i>
+
+        <span>Manager-approved claims</span>
+
+    </div>
+
+    <button type="button" id="finance-queue-refresh">
+
+        <i data-lucide="refresh-cw"></i>
+
+        Refresh
+
+    </button>
+
+</div>
+
+<!-- Queue statistics -->
+
+<div id="finance-queue-metrics" class="metrics"></div>
+
+<!-- Finance approval records -->
+
+<section class="panel ledger-page">
+
+    <div class="finance-section-heading">
+
+        <h2>
+
+            <i data-lucide="clipboard-list"></i>
+
+            Awaiting finance review
+
+        </h2>
+
+        <span id="finance-queue-count"></span>
+
+    </div>
+
+    <div class="toolbar">
+
+        <input
+            type="search"
+            id="finance-queue-search"
+            placeholder="Search employee, reference or expense"
+            aria-label="Search finance claims"
+        />
+
+    </div>
+
+    <div id="records">
+
+        <p>Loading finance approval queue...</p>
+
+    </div>
+
+</section>
 {% elif page == 'my-profile' %}
 <!-- My Profile -->
 <section class='page-my-profile' aria-label='My profile'>
@@ -48,25 +366,216 @@
 <section class='page-notifications' aria-label='Notifications'>
   <div id='view'></div>
 </section>
-
 {% elif page == 'overview' %}
-<!-- Overview -->
-<div id="metrics" class="metrics"></div><div class="split"><section class="panel"><h2>Spending trend</h2><div id="trend"></div></section><section class="studio-heading"><i data-lucide="landmark"></i><h2>Financial control</h2><svg class="artwork" role="img" aria-label="Expense receipt illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 480"><rect width="620" height="480" fill="#ffd8bf"/><g fill="none" stroke="#5145e5" opacity=".45"><circle cx="310" cy="240" r="200"/><circle cx="310" cy="240" r="170"/><path d="M0 240H620M310 0V480"/></g><g transform="translate(90 65) rotate(-9 150 170)"><rect width="290" height="340" fill="#24246b"/><path d="M30 65H260M30 105H260M30 145H260M30 185H260M30 225H260M30 265H260M170 65V290" stroke="#8b83f6" opacity=".65"/><text x="30" y="40" fill="#f5f4fc" font-family="sans-serif" font-size="16" letter-spacing="4">EXPENDUR</text></g><g transform="translate(285 95) rotate(9 100 150)"><path d="M0 0H210V300L195 290 180 300 165 290 150 300 135 290 120 300 105 290 90 300 75 290 60 300 45 290 30 300 15 290 0 300Z" fill="#ffffff" stroke="#24246b"/><text x="24" y="42" font-family="sans-serif" font-size="21" fill="#24246b">RECEIPT</text><path d="M24 70H186M24 95H150M24 120H186M24 145H130M24 190H186" stroke="#8b83f6" stroke-width="5"/><text x="24" y="225" font-size="30" fill="#24246b">₹ 2,450</text><path d="M24 250H186" stroke="#24246b" stroke-width="12" stroke-dasharray="3 4 7 3"/></g><g transform="translate(470 315) rotate(-12)"><circle r="68" fill="#f5f4fc" stroke="#5145e5" stroke-width="3"/><circle r="57" fill="none" stroke="#5145e5" stroke-dasharray="2 5"/><path d="M-25 0L-7 18 28 -22" fill="none" stroke="#24246b" stroke-width="8"/><text y="40" text-anchor="middle" font-size="10" letter-spacing="2" fill="#24246b">VERIFIED</text></g></svg>
-</section></div><section class="panel"><h2>Finance review queue</h2><div id="records"></div></section><section class="panel"><h2>Quick access</h2><div class="tiles"><a class="tile" href="/finance/finance-approvals"><i data-lucide="{{ nav_icons['Finance approvals'] }}"></i>Finance review</a><a class="tile" href="/finance/payment-queue"><i data-lucide="{{ nav_icons['Payment queue'] }}"></i>Payment queue</a><a class="tile" href="/finance/reports"><i data-lucide="{{ nav_icons['Reports'] }}"></i>Reports</a></div></section>
 
-{% elif page == 'payment-details' %}
-<!-- Payment Details -->
-<section class='page-payment-details' aria-label='Payment details'>
-  <div id='view'></div>
+<!-- ======================================
+     LIVE FINANCE OVERVIEW
+     ====================================== -->
+
+<div class="finance-overview-toolbar">
+
+    <div class="finance-live-indicator">
+
+        <i data-lucide="database"></i>
+
+        <span>Live financial records</span>
+
+    </div>
+
+    <button
+        type="button"
+        id="finance-refresh"
+    >
+
+        <i data-lucide="refresh-cw"></i>
+
+        Refresh
+
+    </button>
+
+</div>
+
+
+<!-- Dashboard statistics -->
+
+<div id="metrics" class="metrics">
+
+    <p>Loading finance dashboard...</p>
+
+</div>
+
+
+<!-- Finance hero -->
+
+<section class="finance-hero">
+
+    <div class="finance-hero-content">
+
+        <span class="finance-hero-label">
+
+            FINANCE WORKSPACE
+
+        </span>
+
+        <h2>Financial control.</h2>
+
+        <p>
+
+            Review approved claims, authorize expenses
+            and manage employee reimbursements from
+            one secure workspace.
+
+        </p>
+
+        <a
+            class="finance-hero-button"
+            href="/finance/finance-approvals"
+        >
+
+            <i data-lucide="clipboard-check"></i>
+
+            Review claims
+
+        </a>
+
+    </div>
+
+    <div class="finance-hero-icon">
+
+        <i data-lucide="landmark"></i>
+
+    </div>
+
 </section>
 
-{% elif page == 'payment-history' %}
-<!-- Payment History -->
-<section class="panel ledger-page"><h2>Payment history</h2><div id="records"></div></section>
 
+<!-- Claim status statistics -->
+
+<section class="panel">
+
+    <div class="finance-section-heading">
+
+        <h2>
+
+            <i data-lucide="chart-column"></i>
+
+            Claim status overview
+
+        </h2>
+
+        <span id="finance-last-updated">
+
+            Connecting...
+
+        </span>
+
+    </div>
+
+    <div id="trend"></div>
+
+</section>
+
+
+<!-- Recent finance approvals -->
+
+<section class="panel">
+
+    <div class="finance-section-heading">
+
+        <h2>
+
+            <i data-lucide="clipboard-list"></i>
+
+            Finance review queue
+
+        </h2>
+
+        <a href="/finance/finance-approvals">
+
+            View all
+
+            <i data-lucide="arrow-up-right"></i>
+
+        </a>
+
+    </div>
+
+    <div id="records"></div>
+
+</section>
+
+
+<!-- Quick access -->
+
+<section class="panel">
+
+    <h2>Quick access</h2>
+
+    <div class="tiles">
+
+        <a
+            class="tile"
+            href="/finance/finance-approvals"
+        >
+
+            <i data-lucide="clipboard-check"></i>
+
+            Review claims
+
+        </a>
+
+        <a
+            class="tile"
+            href="/finance/payment-queue"
+        >
+
+            <i data-lucide="credit-card"></i>
+
+            Payment queue
+
+        </a>
+
+        <a
+            class="tile"
+            href="/finance/reports"
+        >
+
+            <i data-lucide="file-chart-column"></i>
+
+            Reports
+
+        </a>
+
+    </div>
+
+</section>
+{% elif page == 'payment-details' %}
+
+<section id="reimbursement-root"
+         data-page="details"
+         class="reimbursement-workspace">
+
+    <p>Loading payment details...</p>
+
+</section>
+{% elif page == 'payment-history' %}
+
+<section id="reimbursement-root"
+         data-page="history"
+         class="reimbursement-workspace">
+
+    <p>Loading payment history...</p>
+
+</section>
 {% elif page == 'payment-queue' %}
-<!-- Payment Queue -->
-<section class="panel ledger-page"><h2>Payment queue</h2><div id="records"></div></section>
+
+<section id="reimbursement-root"
+         data-page="queue"
+         class="reimbursement-workspace">
+
+    <p>Loading payment queue...</p>
+
+</section>
 
 {% elif page == 'policies' %}
 <!-- Policies -->
@@ -79,11 +588,15 @@
 <section class='page-policy-editor' aria-label='Policy editor'>
   <div id='view'></div>
 </section>
-
 {% elif page == 'reimbursements' %}
-<!-- Reimbursements -->
-<section class="panel ledger-page"><h2>Reimbursements</h2><div id="records"></div></section>
 
+<section id="reimbursement-root"
+         data-page="overview"
+         class="reimbursement-workspace">
+
+    <p>Loading reimbursements...</p>
+
+</section>
 {% elif page == 'reports' %}
 <!-- Reports -->
 <section class='page-reports' aria-label='Reports'>
@@ -99,7 +612,28 @@
 {% endif %}
 {% endblock %}
 
-{% block scripts %}<script>
+{% block scripts %}
+{% if page in [
+    'reimbursements',
+    'payment-queue',
+    'payment-details',
+    'payment-history'
+] %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='reimbursement.css') }}">
+
+<script defer
+        src="{{ url_for('static', filename='reimbursement-live.js') }}">
+</script>
+
+{% endif %}
+<script
+    defer
+    src="{{ url_for('static', filename='finance-live.js') }}"
+></script>
+
+<script>
 document.addEventListener("DOMContentLoaded", () => {
 // Finance pages and interactions
 
@@ -151,15 +685,11 @@ function show_analytics() {
 // Approval Details
 // Finance / Approval details
 function show_approval_details() {
-    const e = db.expenses;
-    document.getElementById('view').innerHTML = review();
-    icons();
-    bindTables();
-    bindAssistant();
-    bindPreferences();
-    bindPermissions();
-}
 
+    // Live approval details are handled
+    // by finance-live.js.
+
+}
 
 // Approval History
 function show_approval_history() {
@@ -186,12 +716,11 @@ function show_compliance_overview() {
 
 // Finance Approvals
 function show_finance_approvals() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Pending finance review'));
-    bindTables();
-    icons();
-}
 
+    // Handled by finance-live.js.
+
+    return;
+}
 
 // My Profile
 // Finance / My profile
@@ -222,45 +751,35 @@ function show_notifications() {
 // Overview
 // Financial control
 function show_overview() {
-    const e = db.expenses;
-    $('#metrics').innerHTML = metric('wallet',money(e.reduce((sum,x)=>sum+Number(x.amount),0)),'Expenses')+metric('clock',e.filter(x=>x.status.includes('Pending')).length,'Pending')+metric('stamp',e.filter(x=>x.status==='Approved').length,'Approved')+metric('banknote',money(e.filter(x=>x.status==='Reimbursed').reduce((sum,x)=>sum+Number(x.amount),0)),'Paid');
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Pending finance review'));
-    if ($('#trend')) $('#trend').innerHTML = chart();
-    bindTables();
-    icons();
+
+    // The live overview is now handled
+    // by finance-live.js.
+
+    return;
 }
 
 
 // Payment Details
 // Finance / Payment details
 function show_payment_details() {
-    const e = db.expenses;
-    document.getElementById('view').innerHTML = review();
-    icons();
-    bindTables();
-    bindAssistant();
-    bindPreferences();
-    bindPermissions();
+    // Handled by reimbursement-live.js
+    return;
 }
 
-
-// Payment History
 function show_payment_history() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Reimbursed'));
-    bindTables();
-    icons();
+    // Handled by reimbursement-live.js
+    return;
 }
 
-
-// Payment Queue
 function show_payment_queue() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>x.status==='Approved'));
-    bindTables();
-    icons();
+    // Handled by reimbursement-live.js
+    return;
 }
 
+function show_reimbursements() {
+    // Handled by reimbursement-live.js
+    return;
+}
 
 // Policies
 // Finance / Policies
@@ -287,14 +806,6 @@ function show_policy_editor() {
     bindPermissions();
 }
 
-
-// Reimbursements
-function show_reimbursements() {
-    const e = db.expenses;
-    $('#records').innerHTML = expenseTable(e.filter(x=>['Approved','Reimbursed'].includes(x.status)));
-    bindTables();
-    icons();
-}
 
 
 // Reports

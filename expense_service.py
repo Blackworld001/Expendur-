@@ -573,6 +573,7 @@ def add_expense_history(
         history_reference,
         history_document
     )
+  
 # ==================================================
 # 16. Create Expense API
 # ==================================================
@@ -1249,3 +1250,185 @@ def get_expense_history(expense_id):
     except Exception:
         current_app.logger.exception('Expense history retrieval failed.')
         return jsonify(success=False, message='Unable to retrieve history.'), 503
+# ==================================================
+# EMPLOYEE CLAIM REVISION HISTORY
+# ==================================================
+
+@expense_bp.route(
+    "/expenses/<expense_id>/revisions",
+    methods=["GET"]
+)
+@require_roles("employee")
+def get_expense_revisions(expense_id):
+
+    try:
+
+        employee_uid = session["uid"]
+
+        # 1. Retrieve the original expense document.
+
+        expense_reference = expenses_collection.document(
+            expense_id
+        )
+
+        expense_document = expense_reference.get(
+            timeout=10
+        )
+
+        # 2. Check whether the expense exists.
+
+        if not expense_document.exists:
+
+            return jsonify({
+                "success": False,
+                "message": "Expense not found."
+            }), 404
+
+        expense = expense_document.to_dict()
+
+        # 3. Prevent access to another employee's claim.
+
+        if expense.get("employee_uid") != employee_uid:
+
+            return jsonify({
+                "success": False,
+                "message": "Expense not found."
+            }), 404
+
+        # 4. Retrieve previous claim versions.
+
+        revision_documents = (
+            db.collection("expense_revisions")
+            .where(
+                filter=FieldFilter(
+                    "expense_id",
+                    "==",
+                    expense_id
+                )
+            )
+            .stream(timeout=10)
+        )
+
+        revision_list = []
+
+        # 5. Prepare each previous version.
+
+        for document in revision_documents:
+
+            revision = document.to_dict()
+
+            if revision.get("employee_uid") != employee_uid:
+                continue
+
+            created_at = revision.get("created_at")
+
+            if created_at:
+                created_at = created_at.isoformat()
+
+            submitted_at = revision.get("submitted_at")
+
+            if submitted_at:
+                submitted_at = submitted_at.isoformat()
+
+            amount_minor = revision.get("amount_minor")
+
+            amount = None
+
+            if amount_minor is not None:
+                amount = amount_minor / 100
+
+            revision_data = {
+
+                "id": document.id,
+
+                "title": revision.get("title", ""),
+
+                "merchant": revision.get("merchant", ""),
+
+                "amount": amount,
+
+                "expense_date": revision.get(
+                    "expense_date", ""
+                ),
+
+                "category": revision.get(
+                    "category_name", ""
+                ),
+
+                "payment_method": revision.get(
+                    "payment_method", ""
+                ),
+
+                "description": revision.get(
+                    "description", ""
+                ),
+
+                "reason": revision.get("reason", ""),
+
+                "remarks": revision.get("remarks", ""),
+
+                "receipt_count": len(
+                    revision.get("receipt_ids", [])
+                ),
+
+                "submitted_at": submitted_at,
+
+                "created_at": created_at
+
+            }
+
+            revision_list.append(revision_data)
+
+        # 6. Arrange versions from oldest to newest.
+
+        def revision_date(revision):
+
+            return revision.get("created_at") or ""
+
+        revision_list.sort(key=revision_date)
+
+        # 7. Assign version numbers.
+
+        version_number = 1
+
+        for revision in revision_list:
+
+            revision["version"] = version_number
+
+            version_number = version_number + 1
+
+        # 8. Return revision history to the frontend.
+
+        response = jsonify({
+
+            "success": True,
+
+            "expense_id": expense_id,
+
+            "revisions": revision_list,
+
+            "count": len(revision_list),
+
+            "resubmission_count": expense.get(
+                "resubmission_count", 0
+            )
+
+        })
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response, 200
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Expense revision retrieval failed."
+        )
+
+        return jsonify({
+
+            "success": False,
+
+            "message": "Unable to retrieve expense revisions."
+
+        }), 503
